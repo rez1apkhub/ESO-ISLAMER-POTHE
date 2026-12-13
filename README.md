@@ -11,7 +11,8 @@ Native Android app (Kotlin + Jetpack Compose + Material 3).
 | Emerald/gold light and dark themes | Done |
 | 5-tab navigation (হোম, কোরআন, ইবাদত, জ্ঞান, প্রোফাইল) | Done |
 | Home screen: holographic glass header, prayer box (start–end, sunrise/sunset), ayah/hadith/dua boxes | Done — needs on-phone visual check |
-| Floating glass dock (bottom navigation) | Done |
+| Floating neon pill dock (bottom navigation) | Done |
+| Neon glow tile home (logo header, live clock, quick-access, big glossy tiles) on glowing-forest photo background with animated fireflies | Written — needs on-phone visual check |
 | Hijri date (Umm al-Qura, ±2 day adjustment) | Done |
 | Daily ayah / hadith / dua | Done — 20 ayat, 23 hadith, 16 Quranic duas copied from open datasets; scholar review pending (docs/CONTENT_SOURCES.md) |
 | Holographic 3D home (tilt parallax, rainbow sheen), current-waqt time-remaining ring | Done — needs on-phone visual check |

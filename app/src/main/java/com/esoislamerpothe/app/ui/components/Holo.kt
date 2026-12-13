@@ -11,7 +11,6 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -21,6 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -90,7 +90,7 @@ fun HoloBox(
     depth: Float = 1f,
     content: @Composable () -> Unit
 ) {
-    val dark = isSystemInDarkTheme()
+    val dark = isAppDark()
     val shape = RoundedCornerShape(corner)
     val transition = rememberInfiniteTransition(label = "holo")
     val phase by transition.animateFloat(
@@ -110,6 +110,7 @@ fun HoloBox(
                 rotationX = -t.y * 8f * depth
                 cameraDistance = 16f * density
             }
+            .drawBehind { drawNeonGlow(tint, corner, 0.9f) }
             .glassSurface(shape = shape, dark = dark, elevation = 18.dp, tint = tint)
             .drawWithContent {
                 drawContent()

@@ -116,6 +116,7 @@ fun AppRoot() {
                 composable(Tab.Home.route) {
                     HomeScreen(
                         onOpenPrayer = { navController.navigate(ROUTE_PRAYER) },
+                        onOpenQibla = { navController.navigate(ROUTE_QIBLA) },
                         onOpenRamadan = { navController.navigate(Tab.Ramadan.route) }
                     )
                 }

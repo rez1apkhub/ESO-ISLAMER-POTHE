@@ -1,6 +1,5 @@
 package com.esoislamerpothe.app.ui.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -33,25 +32,26 @@ private val LightColors = lightColorScheme(
 )
 
 private val DarkColors = darkColorScheme(
-    primary = Color(0xFF7FD6A2),
+    primary = Color(0xFF5CF2A4),
     onPrimary = Color(0xFF00391E),
     primaryContainer = Color(0xFF0F5530),
     onPrimaryContainer = Color(0xFFCDEBD8),
-    secondary = SoftGold,
+    secondary = Color(0xFFFFD866),
     onSecondary = Color(0xFF3B2F00),
     secondaryContainer = Color(0xFF5A4700),
     onSecondaryContainer = Color(0xFFF6E7B0),
-    background = Color(0xFF07281A),
-    onBackground = Color(0xFFEDE8D4),
-    surface = Color(0xFF07281A),
-    onSurface = Color(0xFFEDE8D4),
-    surfaceVariant = Color(0xFF123B28),
-    onSurfaceVariant = Color(0xFFCFCBB5)
+    background = Color(0xFF020805),
+    onBackground = Color(0xFFEAF5EE),
+    surface = Color(0xFF06120C),
+    onSurface = Color(0xFFEAF5EE),
+    surfaceVariant = Color(0xFF0E2A1D),
+    onSurfaceVariant = Color(0xFFB9CFC3)
 )
 
 @Composable
 fun EsoIslamerPotheTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    // The neon design is dark-only, whatever the phone's system setting is.
+    darkTheme: Boolean = true,
     content: @Composable () -> Unit
 ) {
     MaterialTheme(

@@ -1,19 +1,26 @@
 package com.esoislamerpothe.app.ui.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import com.esoislamerpothe.app.R
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
@@ -26,43 +33,57 @@ object GlassColors {
     val Rose = Color(0xFFF0B8D0)
 }
 
-/** Calm full-screen backdrop that the glass sits on (soft green depth, no harsh contrast). */
+/** True when the app's own theme is dark (independent of the phone's system setting). */
+@Composable
+fun isAppDark(): Boolean = MaterialTheme.colorScheme.background.luminance() < 0.5f
+
+/**
+ * Full-screen glowing-forest backdrop: the bioluminescent forest photo, darkened so text stays
+ * readable, with a soft colour wash (frosted-glass feel) and animated fireflies on top.
+ */
 @Composable
 fun GlassBackground(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    val dark = isSystemInDarkTheme()
-    val colors = if (dark) {
-        listOf(Color(0xFF062417), Color(0xFF0B3D2A), Color(0xFF0A3140))
-    } else {
-        listOf(Color(0xFFE3F5EA), Color(0xFFD3EEE0), Color(0xFFDDEFF3))
-    }
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(Brush.linearGradient(colors))
+            .background(Color(0xFF04130B))
     ) {
-        // Soft, blurred-looking colour blooms for depth.
+        Image(
+            painter = painterResource(R.drawable.bg_glow_forest),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize()
+        )
+        // Darken for readability + gentle colour wash and frosted haze.
         Box(
             Modifier
                 .fillMaxSize()
-                .background(
-                    Brush.radialGradient(
-                        colors = listOf(GlassColors.Mint.copy(alpha = if (dark) 0.18f else 0.35f), Color.Transparent),
-                        center = androidx.compose.ui.geometry.Offset(150f, 250f),
-                        radius = 700f
+                .drawBehind {
+                    drawRect(
+                        brush = Brush.verticalGradient(
+                            0f to Color(0xFF020B06).copy(alpha = 0.55f),
+                            0.5f to Color(0xFF03150C).copy(alpha = 0.42f),
+                            1f to Color(0xFF020B06).copy(alpha = 0.70f)
+                        )
                     )
-                )
-        )
-        Box(
-            Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.radialGradient(
-                        colors = listOf(GlassColors.Lilac.copy(alpha = if (dark) 0.14f else 0.28f), Color.Transparent),
-                        center = androidx.compose.ui.geometry.Offset(900f, 1300f),
-                        radius = 800f
+                    drawRect(
+                        brush = Brush.radialGradient(
+                            colors = listOf(Color(0xFF4DA3FF).copy(alpha = 0.16f), Color.Transparent),
+                            center = Offset(size.width, size.height * 0.25f),
+                            radius = size.width * 0.9f
+                        )
                     )
-                )
+                    drawRect(
+                        brush = Brush.radialGradient(
+                            colors = listOf(Color(0xFFB66BFF).copy(alpha = 0.14f), Color.Transparent),
+                            center = Offset(0f, size.height * 0.7f),
+                            radius = size.width * 0.9f
+                        )
+                    )
+                    drawRect(Color.White.copy(alpha = 0.03f))
+                }
         )
+        Fireflies()
         content()
     }
 }
@@ -80,9 +101,9 @@ fun Modifier.glassSurface(
     val fill = if (dark) {
         Brush.linearGradient(
             listOf(
-                Color.White.copy(alpha = 0.16f),
-                tint.copy(alpha = 0.07f),
-                Color.White.copy(alpha = 0.05f)
+                Color.White.copy(alpha = 0.14f),
+                tint.copy(alpha = 0.10f),
+                Color.White.copy(alpha = 0.04f)
             )
         )
     } else {
@@ -98,11 +119,11 @@ fun Modifier.glassSurface(
         1.5.dp,
         Brush.linearGradient(
             listOf(
-                Color.White.copy(alpha = if (dark) 0.75f else 0.95f),
+                Color.White.copy(alpha = if (dark) 0.70f else 0.95f),
                 GlassColors.Aqua.copy(alpha = 0.7f),
                 GlassColors.Lilac.copy(alpha = 0.65f),
                 GlassColors.Gold.copy(alpha = 0.7f),
-                Color.White.copy(alpha = if (dark) 0.35f else 0.6f)
+                Color.White.copy(alpha = if (dark) 0.30f else 0.6f)
             )
         )
     )
@@ -111,7 +132,7 @@ fun Modifier.glassSurface(
             elevation = elevation,
             shape = shape,
             ambientColor = tint.copy(alpha = 0.5f),
-            spotColor = Color(0xFF0B3D24).copy(alpha = 0.6f)
+            spotColor = tint.copy(alpha = 0.7f)
         )
         .clip(shape)
         .background(fill)
@@ -126,7 +147,7 @@ fun GlassBox(
     shape: Shape = RoundedCornerShape(24.dp),
     content: @Composable () -> Unit
 ) {
-    val dark = isSystemInDarkTheme()
+    val dark = isAppDark()
     Box(modifier = modifier.glassSurface(shape = shape, dark = dark, tint = tint)) {
         // Specular highlight: bright at the top, fading down.
         Box(

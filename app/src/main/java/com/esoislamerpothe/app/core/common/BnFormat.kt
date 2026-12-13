@@ -44,6 +44,15 @@ object BnFormat {
         return digits(String.format(Locale.ROOT, "%02d:%02d", h12, c.get(Calendar.MINUTE))) + " " + suffix
     }
 
+    /** 12-hour clock with seconds, e.g. "১২:৩৪:৪৫ PM". */
+    fun timeSeconds(millis: Long, timeZone: TimeZone): String {
+        val c = Calendar.getInstance(timeZone).apply { timeInMillis = millis }
+        val h24 = c.get(Calendar.HOUR_OF_DAY)
+        val h12 = if (h24 % 12 == 0) 12 else h24 % 12
+        val suffix = if (h24 < 12) "AM" else "PM"
+        return digits(String.format(Locale.ROOT, "%02d:%02d:%02d", h12, c.get(Calendar.MINUTE), c.get(Calendar.SECOND))) + " " + suffix
+    }
+
     /** Weekday name, e.g. "শনিবার". */
     fun weekday(millis: Long, timeZone: TimeZone): String {
         val c = Calendar.getInstance(timeZone).apply { timeInMillis = millis }
