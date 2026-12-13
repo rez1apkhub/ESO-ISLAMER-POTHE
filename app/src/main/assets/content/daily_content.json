@@ -1,0 +1,6 @@
+{
+  "_comment": "Add reviewed entries only. See docs/DAILY_CONTENT_FORMAT.md. An entry is shown only if status is exactly Approved and arabic, translation and source are filled.",
+  "ayah": [],
+  "hadith": [],
+  "dua": []
+}

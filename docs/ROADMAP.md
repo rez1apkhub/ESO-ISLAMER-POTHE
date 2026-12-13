@@ -1,0 +1,25 @@
+# Roadmap
+
+Phases follow your project brief. A phase is "done" only when it builds, runs and is tested.
+
+| Phase | Scope | Status |
+|---|---|---|
+| 1 | Project foundation, theme, navigation, icon, CI | Done (build verified by GitHub Actions only) |
+| 2a | Prayer times (location, methods, Hanafi Asr, forbidden times), Qibla | Written; needs real-device test |
+| 2b | Azan/prayer notifications (AlarmManager, boot reschedule, permissions), manual minute adjustment | Not started |
+| 3 | Quran (verified Arabic text, translation, tafsir, tajweed, audio, bookmarks) | Not started — needs content sources/licenses |
+| 4 | Hadith, Dua, 99 Names, Tasbih | Not started — needs content sources/licenses |
+| 5 | Prayer/Qada, fasting/Qada, nafl, reports (Room database) | Not started |
+| 6 | Knowledge library (zakat, hajj, fiqh, seerah, children) | Not started — needs scholar review |
+| 7 | Firebase auth, sync, backup (needs your Firebase project) | Not started |
+| 8 | Full testing, signed release | Not started |
+
+## Planned structure change
+The brief suggests multiple Gradle modules (core/*, feature/*). Phase 1 uses one `app` module with
+feature packages so it builds reliably. Features will be split into modules when they grow.
+
+## Decisions needed from you (later phases)
+- Quran Arabic text source and Bengali translation/tafsir choices (licenses).
+- Hadith books and translations, and who will review religious content.
+- Firebase project + `google-services.json` (never commit it publicly).
+- Release signing keystore.

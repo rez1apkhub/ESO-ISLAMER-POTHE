@@ -1,0 +1,60 @@
+# এসো ইসলামের পথে (ESO ISLAMER POTHE)
+
+Native Android app (Kotlin + Jetpack Compose + Material 3).
+
+## Current status: Phase 1 (foundation) + Phase 2a (prayer times, Qibla)
+
+| Item | Status |
+|---|---|
+| Android project, Gradle wrapper, version catalog | Done |
+| App icon (from your artwork: legacy, round, adaptive) | Done |
+| Emerald/gold light and dark themes | Done |
+| 5-tab navigation (হোম, কোরআন, ইবাদত, জ্ঞান, প্রোফাইল) | Done |
+| Home screen: holographic glass header, prayer box (start–end, sunrise/sunset), ayah/hadith/dua boxes | Done — needs on-phone visual check |
+| Floating glass dock (bottom navigation) | Done |
+| Hijri date (Umm al-Qura, ±2 day adjustment) | Done |
+| Daily ayah/hadith/dua | Mechanism done; **content empty** until approved entries are added (docs/DAILY_CONTENT_FORMAT.md) |
+| GitHub Actions workflow (debug + unsigned release APK) | Done |
+| Prayer times (astronomical calculation, 5 methods, Hanafi/Standard Asr, city list + GPS) | Done — first build pending |
+| Forbidden (নিষিদ্ধ) and Makruh times | Done as **DRAFT** — scholar review pending |
+| Qibla compass (sensor-based, declination-corrected) | Done — needs testing on a real phone |
+| Unit tests (prayer times, Qibla) in CI | Done |
+| Azan/prayer notifications, manual minute adjustment | **Not started** (Phase 2b) |
+| Quran, Hadith, Dua, Tasbih, Qada, Fasting, Zakat, Sync | **Not started** — shown as "শীঘ্রই আসছে" |
+
+No ayah, hadith or dua is included yet, on purpose. The only ruling-type text so far is the short
+forbidden/makruh-time explanations, which are marked DRAFT in the app until a scholar reviews them.
+Other content will be added only from verified, licensed sources following `docs/ISLAMIC_REVIEW_POLICY.md`.
+
+## Build the APK with GitHub (no Android Studio needed)
+
+1. Create a new GitHub repository (empty).
+2. Upload the **contents** of this folder to the repository root
+   (so `app/`, `gradle/`, `gradlew`, `.github/` are at the top level).
+   Make sure the hidden `.github` folder is uploaded; with the git command line, `git add -A` includes it.
+3. Open the **Actions** tab. The workflow **Android Build** runs on every push
+   (or press **Run workflow**).
+4. When it finishes, open the run and download the artifact
+   **eso-islamer-pothe-debug-apk**. Unzip it and install `app-debug.apk` on your phone
+   (allow "install unknown apps" for your browser/file manager).
+
+If the build fails, open the failed step, copy the red error text and send it to me; I will fix it.
+
+## Build locally (Android Studio)
+
+Open this folder in Android Studio (JDK 17), let Gradle sync, press Run.
+
+## Layout
+
+```
+app/                    Android application module
+  src/main/java/com/esoislamerpothe/app/
+    MainActivity.kt
+    navigation/         Bottom navigation + routes
+    feature/            One package per feature (home, common, ...)
+    ui/theme/           Colors and theme
+  src/main/res/         Icons (mipmap-*), strings, themes
+store/                  512px Play Store icon + original artwork
+docs/                   Roadmap, build guide, review policy
+.github/workflows/      CI
+```

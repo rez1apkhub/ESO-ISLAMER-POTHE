@@ -1,0 +1,127 @@
+package com.esoislamerpothe.app.navigation
+
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.School
+import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import com.esoislamerpothe.app.ui.components.GlassDock
+import com.esoislamerpothe.app.ui.components.GlassBackground
+import com.esoislamerpothe.app.ui.components.DockItem
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import com.esoislamerpothe.app.feature.common.ModuleItem
+import com.esoislamerpothe.app.feature.common.ModuleList
+import com.esoislamerpothe.app.feature.home.HomeScreen
+import com.esoislamerpothe.app.feature.prayer.PrayerScreen
+import com.esoislamerpothe.app.feature.qibla.QiblaScreen
+
+private enum class Tab(val route: String, val label: String, val icon: ImageVector) {
+    Home("home", "হোম", Icons.Filled.Home),
+    Quran("quran", "কোরআন", Icons.AutoMirrored.Filled.MenuBook),
+    Ibadah("ibadah", "ইবাদত", Icons.Filled.CheckCircle),
+    Knowledge("knowledge", "জ্ঞান", Icons.Filled.School),
+    Profile("profile", "প্রোফাইল", Icons.Filled.Person)
+}
+
+private val quranModules = listOf(
+    ModuleItem("পবিত্র কোরআন", "১১৪টি সূরা, ৩০টি পারা — যাচাইকৃত আরবি পাঠ"),
+    ModuleItem("অনুবাদ ও তাফসির", "লাইসেন্স যাচাইয়ের পর যুক্ত হবে"),
+    ModuleItem("তাজবিদ ও অডিও তিলাওয়াত", "যাচাইকৃত তথ্য ও লাইসেন্সসহ"),
+    ModuleItem("বুকমার্ক ও পাঠের অগ্রগতি", "ব্যক্তিগত তথ্য ডিভাইসে সংরক্ষিত থাকবে")
+)
+
+private const val ROUTE_PRAYER = "prayer"
+private const val ROUTE_QIBLA = "qibla"
+
+private val ibadahModules = listOf(
+    ModuleItem("নামাজের সময়সূচি ও নিষিদ্ধ সময়", "অবস্থানভিত্তিক গণনা; আজান-বিজ্ঞপ্তি পরবর্তী ধাপে আসছে", ROUTE_PRAYER),
+    ModuleItem("কিবলা কম্পাস", "ডিভাইস সেন্সরভিত্তিক", ROUTE_QIBLA),
+    ModuleItem("ডিজিটাল তাসবিহ", "গণনা, লক্ষ্য ও সেশন"),
+    ModuleItem("নামাজের হিসাব ও কাজা", "ব্যবহারকারী নিজে নিশ্চিত করলে তবেই গণনা"),
+    ModuleItem("রোজা ও কাজা রোজা", "দৈনিক হিসাব ও অগ্রগতি"),
+    ModuleItem("নফল ইবাদত ও আমল", "ব্যক্তিগত পরিকল্পনা"),
+    ModuleItem("যাকাত হিসাব", "নিসাব ও আনুমানিক হিসাব")
+)
+
+private val knowledgeModules = listOf(
+    ModuleItem("হাদিস শরিফ", "সূত্র ও মানসহ — অনুমোদিত কনটেন্ট"),
+    ModuleItem("দোয়া ও জিকির", "আরবি, উচ্চারণ, অর্থ ও সূত্র"),
+    ModuleItem("আল্লাহর ৯৯টি নাম", "আরবি, উচ্চারণ, অর্থ"),
+    ModuleItem("নামাজ শিক্ষা", "নারী ও পুরুষের জন্য"),
+    ModuleItem("হজ ও ওমরাহ", "ধাপে ধাপে শিক্ষা"),
+    ModuleItem("মাসআলা-মাসায়েল", "আলেম কর্তৃক পর্যালোচিত"),
+    ModuleItem("জীবনী ও ইতিহাস", "রাসুলুল্লাহ ﷺ, সাহাবি ও নবীগণ"),
+    ModuleItem("জান্নাত-জাহান্নাম ও পরকাল", "কোরআন ও হাদিসের সূত্রসহ"),
+    ModuleItem("শিশুদের ইসলামী শিক্ষা", "সহজ ভাষায়"),
+    ModuleItem("ইসলামী ক্যালেন্ডার", "হিজরি ও বাংলা তারিখ")
+)
+
+private val profileModules = listOf(
+    ModuleItem("প্রোফাইল ও সেটিংস", "ভাষা, থিম, লোকেশন, গণনা পদ্ধতি"),
+    ModuleItem("বিজ্ঞপ্তি ব্যবস্থাপনা", "ওয়াক্ত ও আমলের স্মরণ"),
+    ModuleItem("ব্যাকআপ ও অনলাইন সমন্বয়", "ঐচ্ছিক; আপনার অনুমতি ছাড়া কিছুই পাঠানো হবে না"),
+    ModuleItem("দৈনিক আমল ও অগ্রগতির প্রতিবেদন", "চার্টসহ")
+)
+
+@Composable
+fun AppRoot() {
+    val navController = rememberNavController()
+    val backStack by navController.currentBackStackEntryAsState()
+    val currentRoute = backStack?.destination?.route
+    val dockItems = Tab.entries.map { DockItem(it.route, it.label, it.icon) }
+    val selectedRoute = when (currentRoute) {
+        ROUTE_PRAYER, ROUTE_QIBLA -> Tab.Ibadah.route
+        else -> currentRoute
+    }
+
+    GlassBackground {
+        Scaffold(
+            containerColor = Color.Transparent,
+            bottomBar = {
+                GlassDock(
+                    items = dockItems,
+                    selectedRoute = selectedRoute,
+                    onSelect = { item ->
+                        navController.navigate(item.route) {
+                            popUpTo(navController.graph.findStartDestination().id) {
+                                saveState = true
+                            }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    }
+                )
+            }
+        ) { padding ->
+            NavHost(
+                navController = navController,
+                startDestination = Tab.Home.route,
+                modifier = Modifier.padding(padding)
+            ) {
+                composable(Tab.Home.route) {
+                    HomeScreen(onOpenPrayer = { navController.navigate(ROUTE_PRAYER) })
+                }
+                composable(Tab.Quran.route) { ModuleList("পবিত্র কোরআন", quranModules) }
+                composable(Tab.Ibadah.route) {
+                    ModuleList("ইবাদত", ibadahModules, onOpen = { navController.navigate(it) })
+                }
+                composable(ROUTE_PRAYER) { PrayerScreen() }
+                composable(ROUTE_QIBLA) { QiblaScreen() }
+                composable(Tab.Knowledge.route) { ModuleList("ইসলামী জ্ঞান", knowledgeModules) }
+                composable(Tab.Profile.route) { ModuleList("প্রোফাইল", profileModules) }
+            }
+        }
+    }
+}
