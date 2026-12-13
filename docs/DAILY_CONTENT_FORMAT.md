@@ -3,8 +3,10 @@
 File: `app/src/main/assets/content/daily_content.json`
 
 The home screen shows one entry per category per day (rotating by day of year).
-An entry is displayed **only if** `status` is exactly `"Approved"` and `arabic`, `translation`
-and `source` are not empty. Everything else is ignored, so drafts can never reach users.
+An entry is displayed **only if** `status` is `"Approved"` (scholar-reviewed) or `"SourceVerified"`
+(copied exactly from a named dataset, review pending) and `translation` and `source` are not empty
+(`arabic` is also required for ayah, dua and ramadan_ayah). Drafts (`Draft`, `Reviewed`) are ignored.
+Sections: `ayah`, `hadith`, `dua`, `ramadan_ayah`, `ramadan_hadith`.
 
 ## Entry fields
 
@@ -17,7 +19,7 @@ and `source` are not empty. Everything else is ignored, so drafts can never reac
 | source | Exact reference. Ayah: surah and ayah number. Hadith: book, chapter, number. Dua: source book/ayah/hadith |
 | grade | Hadith grading with the scholar's name (required for hadith by policy) |
 | reviewer | Name of the reviewing scholar |
-| status | `Draft`, `Reviewed`, or `Approved` (only `Approved` is shown) |
+| status | `Draft`, `Reviewed` (hidden), `SourceVerified` (shown with review-pending label), `Approved` (shown as scholar-reviewed) |
 
 ## Shape (structure only — not real content)
 

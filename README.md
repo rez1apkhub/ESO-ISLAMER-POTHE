@@ -13,7 +13,9 @@ Native Android app (Kotlin + Jetpack Compose + Material 3).
 | Home screen: holographic glass header, prayer box (start–end, sunrise/sunset), ayah/hadith/dua boxes | Done — needs on-phone visual check |
 | Floating glass dock (bottom navigation) | Done |
 | Hijri date (Umm al-Qura, ±2 day adjustment) | Done |
-| Daily ayah/hadith/dua | Mechanism done; **content empty** until approved entries are added (docs/DAILY_CONTENT_FORMAT.md) |
+| Daily ayah / hadith / dua | Done — 20 ayat, 23 hadith, 16 Quranic duas copied from open datasets; scholar review pending (docs/CONTENT_SOURCES.md) |
+| Holographic 3D home (tilt parallax, rainbow sheen), current-waqt time-remaining ring | Done — needs on-phone visual check |
+| Ramadan tab (countdown, sehri/iftar, ayat, hadith, amol guide, 30-day tracker) | Done |
 | GitHub Actions workflow (debug + unsigned release APK) | Done |
 | Prayer times (astronomical calculation, 5 methods, Hanafi/Standard Asr, city list + GPS) | Done — first build pending |
 | Forbidden (নিষিদ্ধ) and Makruh times | Done as **DRAFT** — scholar review pending |
@@ -22,8 +24,9 @@ Native Android app (Kotlin + Jetpack Compose + Material 3).
 | Azan/prayer notifications, manual minute adjustment | **Not started** (Phase 2b) |
 | Quran, Hadith, Dua, Tasbih, Qada, Fasting, Zakat, Sync | **Not started** — shown as "শীঘ্রই আসছে" |
 
-No ayah, hadith or dua is included yet, on purpose. The only ruling-type text so far is the short
-forbidden/makruh-time explanations, which are marked DRAFT in the app until a scholar reviews them.
+Ayah, hadith and dua text is copied by script from open datasets (never written by AI) and is labeled
+"scholar review pending" in the app. The forbidden/makruh-time explanations and the Ramadan amol guide are
+marked DRAFT. Check licenses before any public release (docs/CONTENT_SOURCES.md).
 Other content will be added only from verified, licensed sources following `docs/ISLAMIC_REVIEW_POLICY.md`.
 
 ## Build the APK with GitHub (no Android Studio needed)

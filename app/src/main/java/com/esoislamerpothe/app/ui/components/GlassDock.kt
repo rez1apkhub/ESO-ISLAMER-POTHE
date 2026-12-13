@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -38,52 +39,52 @@ fun GlassDock(
     modifier: Modifier = Modifier
 ) {
     val dark = isSystemInDarkTheme()
-    val dockShape = RoundedCornerShape(30.dp)
     GlassBox(
         modifier = modifier
             .navigationBarsPadding()
-            .padding(horizontal = 14.dp, vertical = 10.dp)
+            .padding(horizontal = 10.dp, vertical = 8.dp)
             .fillMaxWidth(),
-        shape = dockShape,
+        shape = RoundedCornerShape(28.dp),
         tint = GlassColors.Aqua
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 6.dp, vertical = 8.dp),
+                .padding(horizontal = 4.dp, vertical = 6.dp),
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically
         ) {
             items.forEach { item ->
                 val selected = item.route == selectedRoute
                 val interaction = remember { MutableInteractionSource() }
-                val pillShape = RoundedCornerShape(20.dp)
+                val pillShape = RoundedCornerShape(18.dp)
                 Column(
                     modifier = Modifier
+                        .weight(1f)
+                        .padding(horizontal = 2.dp)
                         .clip(pillShape)
                         .then(
                             if (selected) {
-                                Modifier
-                                    .background(
-                                        Brush.verticalGradient(
-                                            listOf(
-                                                Color.White.copy(alpha = if (dark) 0.30f else 0.85f),
-                                                GlassColors.Mint.copy(alpha = if (dark) 0.22f else 0.50f)
-                                            )
+                                Modifier.background(
+                                    Brush.verticalGradient(
+                                        listOf(
+                                            Color.White.copy(alpha = if (dark) 0.30f else 0.85f),
+                                            GlassColors.Mint.copy(alpha = if (dark) 0.22f else 0.50f)
                                         )
                                     )
+                                )
                             } else {
                                 Modifier
                             }
                         )
                         .clickable(interactionSource = interaction, indication = null) { onSelect(item) }
-                        .padding(horizontal = 10.dp, vertical = 7.dp),
+                        .padding(vertical = 6.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Icon(
                         item.icon,
                         contentDescription = item.label,
-                        modifier = Modifier.size(if (selected) 27.dp else 24.dp),
+                        modifier = Modifier.size(if (selected) 26.dp else 22.dp),
                         tint = if (selected) {
                             MaterialTheme.colorScheme.primary
                         } else {
@@ -92,7 +93,10 @@ fun GlassDock(
                     )
                     Text(
                         item.label,
-                        fontSize = 11.sp,
+                        fontSize = 10.sp,
+                        maxLines = 1,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth(),
                         fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
                         color = if (selected) {
                             MaterialTheme.colorScheme.primary

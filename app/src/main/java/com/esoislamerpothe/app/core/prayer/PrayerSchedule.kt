@@ -14,6 +14,14 @@ data class DaySchedule(
     val currentName: String?
 )
 
+/** The time span "now" falls in. [isPrayerTime] is false for the gap between sunrise and Dhuhr. */
+data class ActiveWindow(val name: String, val start: Long, val end: Long, val isPrayerTime: Boolean) {
+    fun progress(now: Long): Float {
+        val total = (end - start).toFloat()
+        return if (total <= 0f) 0f else ((now - start) / total).coerceIn(0f, 1f)
+    }
+}
+
 object PrayerSchedule {
     private const val DAY_MS = 86_400_000L
 
@@ -59,6 +67,22 @@ object PrayerSchedule {
         // After midnight but before Fajr, last night's Isha is still running.
         if (current == null && fajr != null && now < fajr) current = "এশা"
         return DaySchedule(t, windows, current)
+    }
+
+    /** The prayer window (or the sunrise-to-Dhuhr gap) that contains [now]. */
+    fun activeWindow(settings: PrayerSettings, now: Long): ActiveWindow? {
+        val y = timesFor(settings, now - DAY_MS)
+        val t = timesFor(settings, now)
+        val n = timesFor(settings, now + DAY_MS)
+        fun w(name: String, s: Long?, e: Long?, prayer: Boolean): ActiveWindow? =
+            if (s != null && e != null && now >= s && now < e) ActiveWindow(name, s, e, prayer) else null
+        return w("ফজর", t.fajr, t.sunrise, true)
+            ?: w("ওয়াক্ত নেই", t.sunrise, t.dhuhr, false)
+            ?: w("যোহর", t.dhuhr, t.asr, true)
+            ?: w("আসর", t.asr, t.maghrib, true)
+            ?: w("মাগরিব", t.maghrib, t.isha, true)
+            ?: w("এশা", t.isha, n.fajr, true)
+            ?: w("এশা", y.isha, t.fajr, true)
     }
 
     /** The next of the five daily prayers after [now] (looks into tomorrow if needed). */

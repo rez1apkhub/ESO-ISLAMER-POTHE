@@ -65,6 +65,12 @@ object BnFormat {
     fun date(millis: Long, timeZone: TimeZone): String =
         weekday(millis, timeZone) + ", " + dayAndMonth(millis, timeZone) + ", " + year(millis, timeZone)
 
+    /** "০২:৩৪:১২" style clock for a remaining duration. */
+    fun clock(remainingMs: Long): String {
+        val total = if (remainingMs < 0) 0 else remainingMs / 1000
+        return digits(String.format(Locale.ROOT, "%02d:%02d:%02d", total / 3600, (total % 3600) / 60, total % 60))
+    }
+
     fun countdown(remainingMs: Long): String {
         val total = if (remainingMs < 0) 0 else remainingMs / 1000
         val h = total / 3600

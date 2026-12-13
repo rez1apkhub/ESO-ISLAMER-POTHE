@@ -5,6 +5,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.NightsStay
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material3.Scaffold
@@ -25,11 +26,13 @@ import com.esoislamerpothe.app.feature.common.ModuleItem
 import com.esoislamerpothe.app.feature.common.ModuleList
 import com.esoislamerpothe.app.feature.home.HomeScreen
 import com.esoislamerpothe.app.feature.prayer.PrayerScreen
+import com.esoislamerpothe.app.feature.ramadan.RamadanScreen
 import com.esoislamerpothe.app.feature.qibla.QiblaScreen
 
 private enum class Tab(val route: String, val label: String, val icon: ImageVector) {
     Home("home", "হোম", Icons.Filled.Home),
     Quran("quran", "কোরআন", Icons.AutoMirrored.Filled.MenuBook),
+    Ramadan("ramadan", "রমজান", Icons.Filled.NightsStay),
     Ibadah("ibadah", "ইবাদত", Icons.Filled.CheckCircle),
     Knowledge("knowledge", "জ্ঞান", Icons.Filled.School),
     Profile("profile", "প্রোফাইল", Icons.Filled.Person)
@@ -111,12 +114,16 @@ fun AppRoot() {
                 modifier = Modifier.padding(padding)
             ) {
                 composable(Tab.Home.route) {
-                    HomeScreen(onOpenPrayer = { navController.navigate(ROUTE_PRAYER) })
+                    HomeScreen(
+                        onOpenPrayer = { navController.navigate(ROUTE_PRAYER) },
+                        onOpenRamadan = { navController.navigate(Tab.Ramadan.route) }
+                    )
                 }
                 composable(Tab.Quran.route) { ModuleList("পবিত্র কোরআন", quranModules) }
                 composable(Tab.Ibadah.route) {
                     ModuleList("ইবাদত", ibadahModules, onOpen = { navController.navigate(it) })
                 }
+                composable(Tab.Ramadan.route) { RamadanScreen() }
                 composable(ROUTE_PRAYER) { PrayerScreen() }
                 composable(ROUTE_QIBLA) { QiblaScreen() }
                 composable(Tab.Knowledge.route) { ModuleList("ইসলামী জ্ঞান", knowledgeModules) }
