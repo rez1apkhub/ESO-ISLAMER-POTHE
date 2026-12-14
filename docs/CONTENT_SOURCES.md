@@ -40,6 +40,12 @@ Tafsir, tajweed, audio recitation, non-Quranic duas (Hisnul Muslim etc.), other 
 - `core/amol/AmolCatalog.kt`: names of good deeds and of wrong deeds (grouped "ছোট ভুল" / "বড় গুনাহ"). Only names, no rulings. The grouping needs scholar review.
 - Rules applied by the prayer tracker (`core/amol/Amol.kt`): a waqt is exempt only when it lies entirely inside a recorded period; a missed prayer goes to the kaza list until marked made up; missed Ramadan fasts always go to the kaza-roza list. These rules, including nifas, need scholar review.
 
-## Quran reader (v0.3.0)
+## Quran reader (v0.3.0, mushaf mode v0.4.0)
 - Arabic: `ara-quranuthmanihaf` (Uthmani Hafs); Bengali: `ben-muhiuddinkhan` — both from `fawazahmed0/quran-api`, bundled in `assets/quran/`.
 - Status: SourceVerified. Scholar review and licence check are required before Play Store release.
+- Mushaf mode (v0.4.0): page boundaries (604 pages, Madani) from `info.json` of `fawazahmed0/quran-api`. Font: Amiri Quran (SIL OFL 1.1, see `docs/AMIRI_QURAN_OFL.txt`). Tajweed colouring is NOT included: the open `cpfair/quran-tajweed` offsets do not align with the bundled text version.
+- Not available / not written by the developer: Bengali transliteration (উচ্চারণ) and Bengali tafsir — no verified open dataset found; they will be added only from a licensed, verified source.
+
+## Ramadan duas (v0.4.0) — `core/ramadan/RamadanDuas.kt`
+- Iftar duas: Arabic + Bengali quoted from `fawazahmed0/hadith-api` (Sunan Abu Dawud 2357 — hasan; 2358 — daif). Status: SourceVerified.
+- Roza niyat, Taraweeh niyat, Taraweeh tasbih and munajat: commonly practised wordings written by the developer — **scholar review pending** (labelled in the UI).
