@@ -20,6 +20,17 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.res.imageResource
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -55,10 +66,10 @@ object GlassTokens {
     val Ivory = Color(0xFFF8F1DC)
 
     /** Glass fill opacity (top / bottom) for dashboard cards and for long-form reading surfaces. */
-    const val CardTop = 0.58f
-    const val CardBottom = 0.72f
-    const val ReadingTop = 0.80f
-    const val ReadingBottom = 0.88f
+    const val CardTop = 0.46f
+    const val CardBottom = 0.62f
+    const val ReadingTop = 0.70f
+    const val ReadingBottom = 0.80f
 
     val Corner: Dp = 22.dp
     val BorderWidth: Dp = 1.dp
@@ -82,6 +93,11 @@ fun isAppDark(): Boolean = MaterialTheme.colorScheme.background.luminance() < 0.
 
 enum class GlassBackdrop { Scene, Calm }
 
+/** The heavily blurred copy of the current background, used to give every glass card a real frosted look. */
+class FrostBackdrop(val blurred: ImageBitmap, val size: IntSize)
+
+val LocalFrostBackdrop = compositionLocalOf<FrostBackdrop?> { null }
+
 /**
  * Full-screen background: the Islamic night-scene artwork. Home shows the full scene; other screens
  * show the calmer, softly blurred version so reading stays comfortable. A light emerald overlay
@@ -93,7 +109,18 @@ fun GlassBackground(
     backdrop: GlassBackdrop = GlassBackdrop.Scene,
     content: @Composable () -> Unit
 ) {
-    Box(modifier = modifier.fillMaxSize().background(GlassTokens.EmeraldDeep)) {
+    var rootSize by remember { mutableStateOf(IntSize.Zero) }
+    val sceneBlur = ImageBitmap.imageResource(R.drawable.bg_scene_blur)
+    val calmBlur = ImageBitmap.imageResource(R.drawable.bg_calm_blur)
+    val frost = remember(backdrop, rootSize, sceneBlur, calmBlur) {
+        FrostBackdrop(if (backdrop == GlassBackdrop.Scene) sceneBlur else calmBlur, rootSize)
+    }
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .onSizeChanged { rootSize = it }
+            .background(GlassTokens.EmeraldDeep)
+    ) {
         Crossfade(targetState = backdrop, animationSpec = tween(350), label = "backdrop") { b ->
             Box(Modifier.fillMaxSize()) {
                 Image(
@@ -128,7 +155,10 @@ fun GlassBackground(
             }
         }
         // Default text colour: ivory (without this, plain Text on the transparent Scaffold turns black).
-        CompositionLocalProvider(LocalContentColor provides GlassTokens.Ivory) { content() }
+        CompositionLocalProvider(
+            LocalContentColor provides GlassTokens.Ivory,
+            LocalFrostBackdrop provides frost
+        ) { content() }
     }
 }
 
@@ -141,7 +171,9 @@ fun Modifier.glassSurface(
     reading: Boolean = false,
     accent: Color = GlassTokens.Gold,
     elevation: Dp = GlassTokens.Elevation
-): Modifier {
+): Modifier = composed {
+    val frost = LocalFrostBackdrop.current
+    var pos by remember { mutableStateOf(Offset.Zero) }
     val top = if (reading) GlassTokens.ReadingTop else GlassTokens.CardTop
     val bottom = if (reading) GlassTokens.ReadingBottom else GlassTokens.CardBottom
     val fill = Brush.verticalGradient(
@@ -158,7 +190,8 @@ fun Modifier.glassSurface(
             Color.White.copy(alpha = 0.12f)
         )
     )
-    return this
+    this
+        .onGloballyPositioned { pos = it.positionInRoot() }
         .shadow(
             elevation = elevation,
             shape = shape,
@@ -166,8 +199,28 @@ fun Modifier.glassSurface(
             spotColor = Color.Black.copy(alpha = 0.55f)
         )
         .clip(shape)
+        // Frost: the blurred background, drawn so that it lines up exactly with the real background.
+        .drawBehind {
+            val f = frost ?: return@drawBehind
+            val rw = f.size.width
+            val rh = f.size.height
+            if (rw <= 0 || rh <= 0) return@drawBehind
+            val img = f.blurred
+            val scale = maxOf(rw / img.width.toFloat(), rh / img.height.toFloat())
+            val srcW = (rw / scale).toInt().coerceIn(1, img.width)
+            val srcH = (rh / scale).toInt().coerceIn(1, img.height)
+            translate(left = -pos.x, top = -pos.y) {
+                drawImage(
+                    image = img,
+                    srcOffset = IntOffset((img.width - srcW) / 2, (img.height - srcH) / 2),
+                    srcSize = IntSize(srcW, srcH),
+                    dstOffset = IntOffset.Zero,
+                    dstSize = IntSize(rw, rh)
+                )
+            }
+        }
         .background(fill)
-        // Frosted veil: a faint pale-ivory haze that softens whatever is behind the glass.
+        // Frosted veil: a faint pale-ivory haze on top of the blur.
         .background(GlassTokens.Ivory.copy(alpha = if (reading) 0.06f else 0.09f))
         .border(GlassTokens.BorderWidth, edge, shape)
 }

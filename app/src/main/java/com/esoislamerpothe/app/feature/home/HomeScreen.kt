@@ -69,6 +69,14 @@ import java.util.Calendar
 
 private val Gold = GlassTokens.Gold
 private val Ivory = GlassTokens.Ivory
+private val GlowGreen = Color(0xFF4DFF9A)
+private val glowStyle = androidx.compose.ui.text.TextStyle(
+    shadow = androidx.compose.ui.graphics.Shadow(
+        color = Color(0xFF4DFF9A),
+        offset = androidx.compose.ui.geometry.Offset.Zero,
+        blurRadius = 18f
+    )
+)
 
 @Composable
 fun HomeScreen(
@@ -79,7 +87,8 @@ fun HomeScreen(
     onOpenTasbih: () -> Unit = {},
     onOpenAmol: () -> Unit = {},
     onOpenRamadan: () -> Unit = {},
-    onOpenSettings: () -> Unit = {}
+    onOpenSettings: () -> Unit = {},
+    onOpenReader: (Int, Int) -> Unit = { _, _ -> }
 ) {
     val context = LocalContext.current
     val settings = remember { PrayerSettingsStore(context).load() }
@@ -122,6 +131,10 @@ fun HomeScreen(
         }
         Triple(confirmed to todayV.size, views.count { it.state == SlotState.MISSED }, views.count { it.state == SlotState.PENDING })
     }
+    val quranLast = remember { com.esoislamerpothe.app.core.quran.QuranStore(context).lastRead() }
+    val quranInfo = remember(quranLast) {
+        quranLast?.let { runCatching { com.esoislamerpothe.app.core.quran.QuranRepository.index(context)[it.surah - 1] }.getOrNull() }
+    }
     val dayOfYear = remember(hourKey) {
         Calendar.getInstance(tz).apply { timeInMillis = now }.get(Calendar.DAY_OF_YEAR)
     }
@@ -136,58 +149,61 @@ fun HomeScreen(
         ),
         verticalArrangement = Arrangement.spacedBy(GlassTokens.Gap)
     ) {
-        // ---------- Header ----------
+        // ---------- Header (compact) ----------
         item {
             GlassCard(modifier = Modifier.fillMaxWidth().entrance(0), reading = true) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(start = 18.dp, end = 12.dp, top = 16.dp, bottom = 16.dp),
-                    verticalAlignment = Alignment.Top,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        .padding(start = 14.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                         Text(
-                            "আসসালামু আলাইকুম ওয়া রাহমাতুল্লাহ",
-                            fontSize = 19.sp,
-                            lineHeight = 26.sp,
+                            "আসসালামু আলাইকুম",
+                            fontSize = 15.sp,
                             fontWeight = FontWeight.ExtraBold,
                             color = Gold
                         )
                         Text(
-                            "এসো ইসলামের পথে, এসো শান্তির ছায়াতলে",
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = Ivory
-                        )
-                        Text(
-                            "আজ " + BnFormat.weekday(now, tz) + ", " + BnFormat.dayAndMonth(now, tz) +
-                                ", " + BnFormat.year(now, tz),
-                            fontSize = 12.sp,
-                            color = Ivory.copy(alpha = 0.85f)
-                        )
-                        Text(
-                            hijri.format(),
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = Gold
+                            BnFormat.weekday(now, tz) + ", " + BnFormat.dayAndMonth(now, tz) +
+                                " · " + hijri.format(),
+                            fontSize = 11.sp,
+                            color = Ivory.copy(alpha = 0.9f),
+                            maxLines = 1
                         )
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
                                 Icons.Filled.LocationOn,
                                 contentDescription = null,
                                 tint = Gold,
-                                modifier = Modifier.size(14.dp)
+                                modifier = Modifier.size(12.dp)
                             )
                             Text(
                                 " " + settings.locationName,
-                                fontSize = 12.sp,
-                                color = Ivory.copy(alpha = 0.85f)
+                                fontSize = 11.sp,
+                                color = Ivory.copy(alpha = 0.85f),
+                                maxLines = 1
                             )
                         }
+                        Text(
+                            BnFormat.timeSeconds(now, tz),
+                            fontSize = 22.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = GlowGreen,
+                            style = glowStyle
+                        )
+                        Text(
+                            "Developed by Md. Rezwanul Islam",
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = GlowGreen,
+                            style = glowStyle
+                        )
                     }
                     GlassCard(
-                        modifier = Modifier.size(46.dp),
+                        modifier = Modifier.size(36.dp),
                         shape = CircleShape,
                         onClick = onOpenSettings
                     ) {
@@ -196,7 +212,7 @@ fun HomeScreen(
                                 Icons.Filled.Settings,
                                 contentDescription = "সেটিংস",
                                 tint = Gold,
-                                modifier = Modifier.size(24.dp)
+                                modifier = Modifier.size(20.dp)
                             )
                         }
                     }
@@ -204,56 +220,41 @@ fun HomeScreen(
             }
         }
 
-        // ---------- Next prayer + current waqt ----------
+        // ---------- Current waqt (large) then upcoming waqt ----------
         item {
             GlassCard(modifier = Modifier.fillMaxWidth().entrance(1), onClick = onOpenPrayer) {
                 Column(
                     modifier = Modifier.padding(18.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text("পরবর্তী ওয়াক্ত", fontSize = 13.sp, color = Ivory.copy(alpha = 0.85f))
-                    if (next != null) {
-                        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Text(next.name, fontSize = 32.sp, fontWeight = FontWeight.ExtraBold, color = Gold)
-                            Text(
-                                BnFormat.time(next.time, tz),
-                                fontSize = 18.sp,
-                                fontWeight = FontWeight.Medium,
-                                color = Ivory,
-                                modifier = Modifier.padding(bottom = 4.dp)
-                            )
-                        }
+                    Text("বর্তমান ওয়াক্ত", fontSize = 13.sp, color = Ivory.copy(alpha = 0.85f))
+                    if (active != null) {
                         Text(
-                            BnFormat.clock(next.time - now),
-                            fontSize = 34.sp,
+                            active.name,
+                            fontSize = 38.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = Gold
+                        )
+                        Text(
+                            BnFormat.time(active.start, tz) + " – " + BnFormat.time(active.end, tz),
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = Ivory
+                        )
+                        Text(
+                            BnFormat.clock(active.end - now),
+                            fontSize = 36.sp,
                             fontWeight = FontWeight.ExtraBold,
                             color = Ivory
                         )
-                        Text("শুরু হতে বাকি", fontSize = 12.sp, color = Ivory.copy(alpha = 0.75f))
+                        Text(
+                            if (active.isPrayerTime) "ওয়াক্ত শেষ হতে বাকি" else "পরবর্তী ওয়াক্ত শুরু হতে বাকি",
+                            fontSize = 12.sp,
+                            color = Ivory.copy(alpha = 0.75f)
+                        )
+                        GoldProgress(active.progress(now))
                     } else {
                         Text("এই অবস্থানের জন্য সময় নির্ণয় করা যায়নি।", color = Ivory)
-                    }
-                    HorizontalDivider(color = Gold.copy(alpha = 0.28f))
-                    if (active != null) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Text(
-                                (if (active.isPrayerTime) "এখন: " else "") + active.name,
-                                fontSize = 15.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Gold
-                            )
-                            Text(
-                                (if (active.isPrayerTime) "শেষ হতে " else "পরবর্তী ওয়াক্ত শুরু হতে ") +
-                                    BnFormat.clock(active.end - now),
-                                fontSize = 12.sp,
-                                color = Ivory.copy(alpha = 0.9f)
-                            )
-                        }
-                        GoldProgress(active.progress(now))
                     }
                     if (currentRestricted != null) {
                         Text(
@@ -262,6 +263,52 @@ fun HomeScreen(
                                 " সময়) — " + BnFormat.time(currentRestricted.end, tz) + " পর্যন্ত",
                             fontSize = 12.sp,
                             color = Color(0xFFFFC9A8)
+                        )
+                    }
+                    HorizontalDivider(color = Gold.copy(alpha = 0.28f))
+                    Text("আগামী ওয়াক্ত", fontSize = 12.sp, color = Ivory.copy(alpha = 0.8f))
+                    if (next != null) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Column {
+                                Text(next.name, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Gold)
+                                Text(
+                                    "শুরু " + BnFormat.time(next.time, tz),
+                                    fontSize = 12.sp,
+                                    color = Ivory.copy(alpha = 0.9f)
+                                )
+                            }
+                            Column(horizontalAlignment = Alignment.End) {
+                                Text(
+                                    BnFormat.clock(next.time - now),
+                                    fontSize = 18.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Ivory
+                                )
+                                Text("শুরু হতে বাকি", fontSize = 11.sp, color = Ivory.copy(alpha = 0.7f))
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // ---------- Last Quran reading ----------
+        if (quranLast != null && quranInfo != null) {
+            item {
+                GlassCard(
+                    modifier = Modifier.fillMaxWidth().entrance(2),
+                    reading = true,
+                    onClick = { onOpenReader(quranLast.surah, quranLast.ayah) }
+                ) {
+                    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text("সর্বশেষ কোরআন পাঠ", fontSize = 12.sp, color = Ivory.copy(alpha = 0.85f))
+                        Text(
+                            quranInfo.name + " · আয়াত " + BnFormat.digits(quranLast.ayah.toString()),
+                            fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Gold
                         )
                     }
                 }

@@ -42,6 +42,10 @@ import androidx.compose.runtime.setValue
 import com.esoislamerpothe.app.core.amol.AmolStore
 import com.esoislamerpothe.app.core.amol.UserProfile
 import com.esoislamerpothe.app.feature.amol.AmolTrackerScreen
+import com.esoislamerpothe.app.feature.quran.QuranListScreen
+import com.esoislamerpothe.app.feature.quran.QuranReaderScreen
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
 import com.esoislamerpothe.app.feature.amol.ProfileSetupScreen
 import androidx.compose.ui.platform.LocalContext
 
@@ -130,7 +134,7 @@ private fun MainShell(profile: UserProfile) {
     val dockItems = Tab.entries.map { DockItem(it.route, it.label, it.icon) }
     val selectedRoute = when (currentRoute) {
         ROUTE_PRAYER, ROUTE_QIBLA, ROUTE_NOTIFY, ROUTE_TASBIH, ROUTE_KNOWLEDGE -> Tab.Ibadah.route
-        else -> currentRoute
+        else -> if (currentRoute != null && currentRoute.startsWith("reader/")) Tab.Quran.route else currentRoute
     }
 
     val onHome = currentRoute == null || currentRoute == Tab.Home.route
@@ -182,10 +186,25 @@ private fun MainShell(profile: UserProfile) {
                                 restoreState = true
                             }
                         },
-                        onOpenRamadan = { navController.navigate(Tab.Ramadan.route) }
+                        onOpenRamadan = { navController.navigate(Tab.Ramadan.route) },
+                        onOpenReader = { sur, ay -> navController.navigate("reader/$sur/$ay") }
                     )
                 }
-                composable(Tab.Quran.route) { ModuleList("পবিত্র কোরআন", quranModules) }
+                composable(Tab.Quran.route) {
+                    QuranListScreen(onOpenSurah = { sur, ay -> navController.navigate("reader/$sur/$ay") })
+                }
+                composable(
+                    "reader/{surah}/{ayah}",
+                    arguments = listOf(
+                        navArgument("surah") { type = NavType.IntType },
+                        navArgument("ayah") { type = NavType.IntType }
+                    )
+                ) { entry ->
+                    QuranReaderScreen(
+                        surah = (entry.arguments?.getInt("surah") ?: 1).coerceIn(1, 114),
+                        startAyah = entry.arguments?.getInt("ayah") ?: 1
+                    )
+                }
                 composable(Tab.Ibadah.route) {
                     ModuleList("ইবাদত", ibadahModules, onOpen = { navController.navigate(it) })
                 }
