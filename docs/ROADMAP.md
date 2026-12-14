@@ -25,3 +25,9 @@ feature packages so it builds reliably. Features will be split into modules when
 - Hadith books and translations, and who will review religious content.
 - Firebase project + `google-services.json` (never commit it publicly).
 - Release signing keystore.
+
+## Next after v0.3.0
+- Quran: search, bookmarks list, para/juz navigation, tafsir (licensed source).
+- Azan audio (licensed, verified recording).
+- Settings: change gender, backup/restore of amol data.
+- Bangla calendar (needs verified rules).
