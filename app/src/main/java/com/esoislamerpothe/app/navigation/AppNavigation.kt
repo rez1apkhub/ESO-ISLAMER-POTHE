@@ -44,10 +44,13 @@ import com.esoislamerpothe.app.core.amol.UserProfile
 import com.esoislamerpothe.app.feature.amol.AmolTrackerScreen
 import com.esoislamerpothe.app.feature.quran.QuranListScreen
 import com.esoislamerpothe.app.feature.quran.QuranReaderScreen
+import com.esoislamerpothe.app.feature.quran.QuranMushafScreen
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
 import com.esoislamerpothe.app.feature.amol.ProfileSetupScreen
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.foundation.layout.Column
+import com.esoislamerpothe.app.ui.components.AppHeader
 
 private enum class Tab(val route: String, val label: String, val icon: ImageVector) {
     Home("home", "হোম", Icons.Filled.Home),
@@ -134,7 +137,7 @@ private fun MainShell(profile: UserProfile) {
     val dockItems = Tab.entries.map { DockItem(it.route, it.label, it.icon) }
     val selectedRoute = when (currentRoute) {
         ROUTE_PRAYER, ROUTE_QIBLA, ROUTE_NOTIFY, ROUTE_TASBIH, ROUTE_KNOWLEDGE -> Tab.Ibadah.route
-        else -> if (currentRoute != null && currentRoute.startsWith("reader/")) Tab.Quran.route else currentRoute
+        else -> if (currentRoute != null && (currentRoute.startsWith("reader/") || currentRoute.startsWith("mushaf/"))) Tab.Quran.route else currentRoute
     }
 
     val onHome = currentRoute == null || currentRoute == Tab.Home.route
@@ -146,21 +149,21 @@ private fun MainShell(profile: UserProfile) {
                     items = dockItems,
                     selectedRoute = selectedRoute,
                     onSelect = { item ->
+                        // Always works, even from a sub-page: clear everything above Home, then open the tab.
                         navController.navigate(item.route) {
-                            popUpTo(navController.graph.findStartDestination().id) {
-                                saveState = true
-                            }
+                            popUpTo(navController.graph.findStartDestination().id) { inclusive = false }
                             launchSingleTop = true
-                            restoreState = true
                         }
                     }
                 )
             }
         ) { padding ->
+            Column(modifier = Modifier.padding(padding)) {
+            AppHeader()
             NavHost(
                 navController = navController,
                 startDestination = Tab.Home.route,
-                modifier = Modifier.padding(padding),
+                modifier = Modifier.weight(1f),
                 enterTransition = { fadeIn(tween(260)) },
                 exitTransition = { fadeOut(tween(180)) },
                 popEnterTransition = { fadeIn(tween(260)) },
@@ -172,26 +175,27 @@ private fun MainShell(profile: UserProfile) {
                         onOpenQibla = { navController.navigate(ROUTE_QIBLA) },
                         onOpenNotify = { navController.navigate(ROUTE_NOTIFY) },
                         onOpenAmol = {
-                            navController.navigate(Tab.Amol.route) {
-                                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
+                            navController.navigate(Tab.Amol.route) { launchSingleTop = true }
                         },
                         onOpenTasbih = { navController.navigate(ROUTE_TASBIH) },
                         onOpenSettings = {
-                            navController.navigate(Tab.Settings.route) {
-                                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
+                            navController.navigate(Tab.Settings.route) { launchSingleTop = true }
                         },
                         onOpenRamadan = { navController.navigate(Tab.Ramadan.route) },
                         onOpenReader = { sur, ay -> navController.navigate("reader/$sur/$ay") }
                     )
                 }
                 composable(Tab.Quran.route) {
-                    QuranListScreen(onOpenSurah = { sur, ay -> navController.navigate("reader/$sur/$ay") })
+                    QuranListScreen(
+                        onOpenSurah = { sur, ay -> navController.navigate("reader/$sur/$ay") },
+                        onOpenMushaf = { pg -> navController.navigate("mushaf/$pg") }
+                    )
+                }
+                composable(
+                    "mushaf/{page}",
+                    arguments = listOf(navArgument("page") { type = NavType.IntType })
+                ) { entry ->
+                    QuranMushafScreen(startPage = (entry.arguments?.getInt("page") ?: 1).coerceIn(1, 604))
                 }
                 composable(
                     "reader/{surah}/{ayah}",
@@ -220,6 +224,7 @@ private fun MainShell(profile: UserProfile) {
                 composable(Tab.Settings.route) {
                     ModuleList("সেটিংস", settingsModules, onOpen = { navController.navigate(it) })
                 }
+            }
             }
         }
     }

@@ -48,26 +48,19 @@ fun AmolTrackerScreen(profile: UserProfile, onOpenNotify: () -> Unit, modifier: 
         }
     }
     Column(modifier = modifier.fillMaxSize()) {
-        Text(
-            "আমল ট্র্যাকার",
-            fontSize = 22.sp,
-            fontWeight = FontWeight.Bold,
-            color = GlassTokens.Gold,
-            modifier = Modifier.padding(start = 16.dp, top = 12.dp, end = 16.dp)
-        )
         Row(
             modifier = Modifier
                 .horizontalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                .padding(horizontal = 16.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            AmolTab.entries.forEach { t -> GlassChip(t.label, tab == t) { tab = t } }
+            AmolTab.entries.forEach { t -> GlassChip(t.label, tab == t, compact = true) { tab = t } }
         }
         Column(
             modifier = Modifier
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
-                .padding(start = 16.dp, end = 16.dp, bottom = 24.dp)
+                .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp)
         ) {
             when (tab) {
                 AmolTab.Prayer -> PrayerSection(model, now, onOpenNotify)

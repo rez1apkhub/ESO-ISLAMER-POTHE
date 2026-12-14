@@ -1,6 +1,32 @@
 package com.esoislamerpothe.app.feature.quran
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.LayoutDirection
+import com.esoislamerpothe.app.R
+import com.esoislamerpothe.app.core.quran.MushafItem
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -38,11 +64,16 @@ private val Gold = GlassTokens.Gold
 private val Ivory = GlassTokens.Ivory
 
 @Composable
-fun QuranListScreen(onOpenSurah: (surah: Int, ayah: Int) -> Unit, modifier: Modifier = Modifier) {
+fun QuranListScreen(
+    onOpenSurah: (surah: Int, ayah: Int) -> Unit,
+    onOpenMushaf: (page: Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
     val context = LocalContext.current
     val surahs = remember { QuranRepository.index(context) }
     val store = remember { QuranStore(context) }
     val last = remember { store.lastRead() }
+    var mushaf by remember { mutableStateOf(store.mushafMode) }
 
     LazyColumn(
         modifier = modifier,
@@ -50,9 +81,29 @@ fun QuranListScreen(onOpenSurah: (surah: Int, ayah: Int) -> Unit, modifier: Modi
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         item {
-            Text("পবিত্র কোরআন", fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, color = Gold)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                GlassChip("অর্থসহ পাঠ", !mushaf, Modifier.weight(1f), compact = true) { mushaf = false; store.mushafMode = false }
+                GlassChip("মুসহাফ (তিলাওয়াত)", mushaf, Modifier.weight(1f), compact = true) { mushaf = true; store.mushafMode = true }
+            }
         }
-        if (last != null) {
+        if (mushaf) {
+            item {
+                GlassCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = { onOpenMushaf(store.mushafPage) },
+                    reading = true
+                ) {
+                    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text("মুসহাফ — পাতা উল্টে পড়ুন", fontSize = 12.sp, color = Ivory.copy(alpha = 0.85f))
+                        Text(
+                            "পাতা " + BnFormat.digits(store.mushafPage.toString()) + " থেকে চালিয়ে যান",
+                            fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Gold
+                        )
+                    }
+                }
+            }
+        }
+        if (last != null && !mushaf) {
             item {
                 val info = surahs[last.surah - 1]
                 GlassCard(
@@ -73,7 +124,10 @@ fun QuranListScreen(onOpenSurah: (surah: Int, ayah: Int) -> Unit, modifier: Modi
         items(surahs, key = { it.number }) { s ->
             GlassCard(
                 modifier = Modifier.fillMaxWidth(),
-                onClick = { onOpenSurah(s.number, 1) },
+                onClick = {
+                    if (mushaf) onOpenMushaf(QuranRepository.surahStartPage(context, s.number))
+                    else onOpenSurah(s.number, 1)
+                },
                 reading = true
             ) {
                 Row(
@@ -174,5 +228,126 @@ fun QuranReaderScreen(surah: Int, startAyah: Int, modifier: Modifier = Modifier)
                 }
             }
         }
+    }
+}
+
+
+private const val ARABIC_DIGITS = "٠١٢٣٤٥٦٧٨٩"
+private fun arabicNumber(n: Int): String = n.toString().map { ARABIC_DIGITS[it - '0'] }.joinToString("")
+
+private val PageCream = Color(0xFFF7EDCF)
+private val PageInk = Color(0xFF241A08)
+private val PageGold = Color(0xFF9A7414)
+
+/** Mushaf mode: 604 pages (Madani page boundaries), RTL, with a 3D page-turn effect. Original Quranic text, Amiri Quran font. */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun QuranMushafScreen(startPage: Int, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val store = remember { QuranStore(context) }
+    val state = rememberPagerState(initialPage = (startPage - 1).coerceIn(0, 603)) { QuranRepository.PAGE_COUNT }
+    var size by remember { mutableIntStateOf(store.arabicSize.coerceIn(22, 40)) }
+    val font = remember { FontFamily(Font(R.font.amiri_quran)) }
+
+    LaunchedEffect(state) {
+        snapshotFlow { state.currentPage }.collect { store.mushafPage = it + 1 }
+    }
+
+    Column(modifier = modifier.fillMaxSize()) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            GlassChip("আ−", false, compact = true) { size = (size - 2).coerceAtLeast(22); store.arabicSize = size }
+            GlassChip("আ+", false, compact = true) { size = (size + 2).coerceAtMost(40); store.arabicSize = size }
+            Text(
+                "পাতা " + BnFormat.digits((state.currentPage + 1).toString()) + " / " + BnFormat.digits("604"),
+                Modifier.weight(1f), textAlign = TextAlign.Center, fontSize = 12.sp, color = Ivory
+            )
+            Text("← পাতা উল্টান", fontSize = 10.sp, color = Ivory.copy(alpha = 0.7f))
+        }
+        // reverseLayout: page 1 on the right, swipe right-to-left to go forward, like a real mushaf.
+        HorizontalPager(
+            state = state,
+            reverseLayout = true,
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+            pageSpacing = 0.dp,
+            beyondViewportPageCount = 1
+        ) { page ->
+            val offset = (state.currentPage - page) + state.currentPageOffsetFraction
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        // Spine on the right edge; page swings around it.
+                        transformOrigin = TransformOrigin(1f, 0.5f)
+                        cameraDistance = 14f * density
+                        rotationY = (offset.coerceIn(-1f, 1f)) * -55f
+                        alpha = 1f - (kotlin.math.abs(offset).coerceIn(0f, 1f) * 0.45f)
+                    }
+            ) {
+                MushafPage(page + 1, size, font)
+            }
+        }
+    }
+}
+
+@Composable
+private fun MushafPage(page: Int, size: Int, font: FontFamily) {
+    val context = LocalContext.current
+    val items = remember(page) { QuranRepository.mushafPage(context, page) }
+    Column(
+        Modifier
+            .fillMaxSize()
+            .shadow(10.dp, RoundedCornerShape(6.dp))
+            .clip(RoundedCornerShape(6.dp))
+            .background(Brush.horizontalGradient(listOf(Color(0xFFE9DAB0), PageCream, PageCream)))
+            .border(2.dp, PageGold.copy(alpha = 0.7f), RoundedCornerShape(6.dp))
+            .padding(horizontal = 14.dp, vertical = 10.dp)
+    ) {
+        Column(
+            Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                items.forEach { item ->
+                    when (item) {
+                        is MushafItem.Title -> Box(
+                            Modifier.fillMaxWidth()
+                                .border(1.5.dp, PageGold, RoundedCornerShape(8.dp))
+                                .background(PageGold.copy(alpha = 0.12f), RoundedCornerShape(8.dp))
+                                .padding(vertical = 6.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(item.info.arabic, fontFamily = font, fontSize = (size + 2).sp, color = PageInk, fontWeight = FontWeight.Bold)
+                        }
+                        is MushafItem.Bismillah -> Text(
+                            item.arabic, Modifier.fillMaxWidth(), fontFamily = font, fontSize = size.sp,
+                            textAlign = TextAlign.Center, color = PageInk
+                        )
+                        is MushafItem.Ayat -> {
+                            val text = buildAnnotatedString {
+                                item.ayahs.forEach { a ->
+                                    append(a.arabic)
+                                    withStyle(SpanStyle(color = PageGold, fontWeight = FontWeight.Bold)) {
+                                        append(" \uFD3F" + arabicNumber(a.number) + "\uFD3E ")
+                                    }
+                                }
+                            }
+                            Text(
+                                text, Modifier.fillMaxWidth(), fontFamily = font, fontSize = size.sp,
+                                lineHeight = (size * 1.95f).sp, textAlign = TextAlign.Justify, color = PageInk
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        Text(
+            arabicNumber(page), Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
+            fontFamily = font, fontSize = 14.sp, color = PageGold
+        )
     }
 }

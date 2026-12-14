@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.OutlinedTextField
@@ -52,46 +53,50 @@ fun DeedsSection(m: AmolModel, now: Long, kind: ItemKind) {
     val items = m.items.filter { it.kind == kind }
     val accent = if (kind == ItemKind.GOOD) GlassTokens.Gold else Warn
 
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        GlassCard(modifier = Modifier.fillMaxWidth(), reading = true) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                GlassChip("◀ আগের দিন", false, enabled = back < 6) { back++ }
-                Text(
-                    if (back == 0) "আজ" else BnFormat.dayAndMonth(LocalDay.midday(day, tz), tz),
-                    fontWeight = FontWeight.Bold,
-                    color = GlassTokens.Gold
-                )
-                GlassChip("পরের দিন ▶", false, enabled = back > 0) { back-- }
-            }
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            GlassChip("◀", false, enabled = back < 6, compact = true) { back++ }
+            Text(
+                if (back == 0) "আজ" else BnFormat.dayAndMonth(LocalDay.midday(day, tz), tz),
+                fontWeight = FontWeight.Bold,
+                color = GlassTokens.Gold
+            )
+            GlassChip("▶", false, enabled = back > 0, compact = true) { back-- }
         }
         if (kind == ItemKind.SIN) {
             Text(
-                "এই হিসাব শুধু আপনার নিজের জন্য, ফোনেই থাকে। যা ঘটেছে সৎভাবে লিখে রাখুন; তাওবার তালিকা \"ভালো আমল\" অংশে আছে।",
-                fontSize = 11.sp,
+                "এই হিসাব শুধু আপনার নিজের জন্য, ফোনেই থাকে। সৎভাবে লিখে রাখুন; তাওবার তালিকা \"ভালো আমল\" অংশে আছে।",
+                fontSize = 10.sp,
                 color = GlassTokens.Ivory.copy(alpha = 0.8f),
                 modifier = Modifier.padding(horizontal = 4.dp)
             )
         }
-        groups.forEach { g ->
+        groups.forEachIndexed { gIndex, g ->
             val gi = items.filter { it.group == g }
             if (gi.isNotEmpty()) {
-                GlassCard(modifier = Modifier.fillMaxWidth(), reading = true) {
-                    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(g, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = accent)
-                        gi.forEach { item -> ItemRow(item, m, day, accent) { amountFor = item } }
+                var open by remember(kind, g) { mutableStateOf(gIndex == 0) }
+                val done = gi.count { m.logOf(day, it.id) > 0 }
+                GlassCard(modifier = Modifier.fillMaxWidth(), reading = true, onClick = { open = !open }) {
+                    Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(g, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = accent, modifier = Modifier.weight(1f))
+                            Text(
+                                BnFormat.number(done) + "/" + BnFormat.number(gi.size) + (if (open) "  ▲" else "  ▼"),
+                                fontSize = 11.sp, color = GlassTokens.Ivory.copy(alpha = 0.85f)
+                            )
+                        }
+                        if (open) gi.forEach { item -> ItemRow(item, m, day, accent) { amountFor = item } }
                     }
                 }
             }
         }
         GlassChip(
             if (kind == ItemKind.GOOD) "+ নিজের আমল যোগ করুন" else "+ নিজের তালিকায় যোগ করুন",
-            false, Modifier.fillMaxWidth(), accent = accent
+            false, Modifier.fillMaxWidth(), accent = accent, compact = true
         ) { showAdd = true }
     }
 
@@ -143,25 +148,33 @@ private fun ItemRow(item: AmolItem, m: AmolModel, day: Long, accent: Color, onAm
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 2.dp),
+            .padding(vertical = 0.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(item.title, fontSize = 13.sp, modifier = Modifier.weight(1f))
         when (item.unit) {
-            ItemUnit.TICK -> Checkbox(checked = n > 0, onCheckedChange = { m.setLog(day, item.id, if (it) 1 else 0) })
+            ItemUnit.TICK -> androidx.compose.runtime.CompositionLocalProvider(
+                androidx.compose.material3.LocalMinimumInteractiveComponentSize provides androidx.compose.ui.unit.Dp.Unspecified
+            ) {
+                Checkbox(
+                    checked = n > 0,
+                    modifier = Modifier.padding(0.dp).size(34.dp),
+                    onCheckedChange = { m.setLog(day, item.id, if (it) 1 else 0) }
+                )
+            }
             ItemUnit.COUNT -> {
-                GlassChip("−", false, enabled = n > 0, accent = accent) { m.setLog(day, item.id, n - 1) }
+                GlassChip("−", false, enabled = n > 0, accent = accent, compact = true) { m.setLog(day, item.id, n - 1) }
                 Text(
                     BnFormat.number(n),
                     modifier = Modifier.padding(horizontal = 10.dp),
                     fontWeight = FontWeight.Bold,
                     color = if (n > 0) accent else GlassTokens.Ivory
                 )
-                GlassChip("+", false, accent = accent) { m.setLog(day, item.id, n + 1) }
+                GlassChip("+", false, accent = accent, compact = true) { m.setLog(day, item.id, n + 1) }
             }
             ItemUnit.AMOUNT -> GlassChip(
                 if (n > 0) "৳ " + BnFormat.number(n) else "যোগ করুন",
-                n > 0, accent = accent, onClick = onAmount
+                n > 0, accent = accent, compact = true, onClick = onAmount
             )
         }
     }

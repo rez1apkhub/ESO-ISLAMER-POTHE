@@ -74,10 +74,10 @@ fun RozaSection(m: AmolModel, now: Long) {
         m.saveKaza(rest + AmolCodec.KazaRoza(status.hijriYear, day, reason, false))
     }
 
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         // ---------- Ramadan fard fasts ----------
         GlassCard(modifier = Modifier.fillMaxWidth(), reading = true) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 Text("রমজানের ফরজ রোজা", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = GlassTokens.Gold)
                 if (status.inRamadan) {
                     val d = status.dayOfRamadan.coerceIn(1, RamadanTrackerStore.DAYS)
@@ -92,8 +92,8 @@ fun RozaSection(m: AmolModel, now: Long) {
                         fontSize = 14.sp
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                        GlassChip("রোজা রেখেছি", fasted(d), Modifier.weight(1f)) { markFasted(d) }
-                        GlassChip("রাখিনি", kazaToday, Modifier.weight(1f), accent = Warn) { askDay = d }
+                        GlassChip("রোজা রেখেছি", fasted(d), Modifier.weight(1f), compact = true) { markFasted(d) }
+                        GlassChip("রাখিনি", kazaToday, Modifier.weight(1f), accent = Warn, compact = true) { askDay = d }
                     }
                     Text("আগের দিনের হিসাব ঠিক করতে সংখ্যায় ট্যাপ করুন:", fontSize = 11.sp, color = GlassTokens.Ivory.copy(alpha = 0.75f))
                     (1..d).chunked(6).forEach { row ->
@@ -129,7 +129,7 @@ fun RozaSection(m: AmolModel, now: Long) {
         // ---------- Kaza fasts ----------
         val pending = m.kaza.filter { !it.done }
         GlassCard(modifier = Modifier.fillMaxWidth(), reading = true) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 Text(
                     "কাজা রোজা (বাকি: " + BnFormat.number(pending.size) + ")",
                     fontSize = 16.sp, fontWeight = FontWeight.Bold,
@@ -145,7 +145,7 @@ fun RozaSection(m: AmolModel, now: Long) {
                             fontSize = 12.sp,
                             modifier = Modifier.weight(1f)
                         )
-                        GlassChip("আদায় হয়েছে", false) {
+                        GlassChip("আদায় হয়েছে", false, compact = true) {
                             m.saveKaza(m.kaza.map { if (it === k) it.copy(done = true) else it })
                         }
                     }
@@ -158,7 +158,7 @@ fun RozaSection(m: AmolModel, now: Long) {
         // ---------- Nafl fasts ----------
         val todayCode = m.nafl[today]
         GlassCard(modifier = Modifier.fillMaxWidth(), reading = true) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 Text("নফল রোজা", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = GlassTokens.Gold)
                 Text(
                     if (todayCode != null) "আজ নফল রোজা রেখেছি ✓ (" + (NAFL_TYPES.firstOrNull { it.first == todayCode }?.second ?: "অন্যান্য") + ")"
@@ -168,12 +168,12 @@ fun RozaSection(m: AmolModel, now: Long) {
                 NAFL_TYPES.chunked(4).forEach { row ->
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
                         row.forEach { (code, name) ->
-                            GlassChip(name, todayCode == code, Modifier.weight(1f)) { m.setNafl(today, code) }
+                            GlassChip(name, todayCode == code, Modifier.weight(1f), compact = true) { m.setNafl(today, code) }
                         }
                         repeat(4 - row.size) { androidx.compose.foundation.layout.Spacer(Modifier.weight(1f)) }
                     }
                 }
-                if (todayCode != null) GlassChip("আজকের নফল রোজা মুছুন", false, Modifier.fillMaxWidth()) { m.setNafl(today, null) }
+                if (todayCode != null) GlassChip("আজকের নফল রোজা মুছুন", false, Modifier.fillMaxWidth(), compact = true) { m.setNafl(today, null) }
                 val yearStart = today - 365
                 val n = m.nafl.keys.count { it in yearStart..today }
                 Text("গত এক বছরে নফল রোজা: " + BnFormat.number(n) + " দিন", fontSize = 12.sp, color = GlassTokens.Ivory.copy(alpha = 0.85f))
@@ -197,10 +197,10 @@ fun RozaSection(m: AmolModel, now: Long) {
             title = { Text("রমজানের " + BnFormat.number(ask) + " তারিখ") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    GlassChip("রোজা রেখেছি", fasted(ask), Modifier.fillMaxWidth()) { markFasted(ask); askDay = null }
+                    GlassChip("রোজা রেখেছি", fasted(ask), Modifier.fillMaxWidth(), compact = true) { markFasted(ask); askDay = null }
                     Text("রাখিনি — কারণ:", fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
                     REASONS.filter { it.first != 'h' || m.profile.gender == Gender.FEMALE }.forEach { (code, name) ->
-                        GlassChip(name, false, Modifier.fillMaxWidth(), accent = Warn) { markMissed(ask, code); askDay = null }
+                        GlassChip(name, false, Modifier.fillMaxWidth(), accent = Warn, compact = true) { markMissed(ask, code); askDay = null }
                     }
                 }
             },

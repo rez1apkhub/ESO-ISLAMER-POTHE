@@ -27,23 +27,24 @@ fun GlassChip(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     accent: Color = GlassTokens.Gold,
+    compact: Boolean = false,
     onClick: () -> Unit
 ) {
     val shape = RoundedCornerShape(14.dp)
     Box(
         modifier = modifier
-            .heightIn(min = 40.dp)
+            .heightIn(min = if (compact) 30.dp else 40.dp)
             .alpha(if (enabled) 1f else 0.4f)
             .clip(shape)
             .background(if (selected) accent.copy(alpha = 0.92f) else Color.Black.copy(alpha = 0.28f))
             .border(1.dp, accent.copy(alpha = if (selected) 1f else 0.45f), shape)
             .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = 10.dp, vertical = 8.dp),
+            .padding(horizontal = if (compact) 8.dp else 10.dp, vertical = if (compact) 4.dp else 8.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text,
-            fontSize = 12.sp,
+            fontSize = if (compact) 11.sp else 12.sp,
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
             textAlign = TextAlign.Center,
             color = if (selected) Color(0xFF2B2200) else GlassTokens.Ivory

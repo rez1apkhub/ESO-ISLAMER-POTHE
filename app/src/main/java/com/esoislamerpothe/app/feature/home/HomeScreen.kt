@@ -149,147 +149,78 @@ fun HomeScreen(
         ),
         verticalArrangement = Arrangement.spacedBy(GlassTokens.Gap)
     ) {
-        // ---------- Header (compact) ----------
-        item {
-            GlassCard(modifier = Modifier.fillMaxWidth().entrance(0), reading = true) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(start = 14.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                        Text(
-                            "আসসালামু আলাইকুম",
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = Gold
-                        )
-                        Text(
-                            BnFormat.weekday(now, tz) + ", " + BnFormat.dayAndMonth(now, tz) +
-                                " · " + hijri.format(),
-                            fontSize = 11.sp,
-                            color = Ivory.copy(alpha = 0.9f),
-                            maxLines = 1
-                        )
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                Icons.Filled.LocationOn,
-                                contentDescription = null,
-                                tint = Gold,
-                                modifier = Modifier.size(12.dp)
-                            )
-                            Text(
-                                " " + settings.locationName,
-                                fontSize = 11.sp,
-                                color = Ivory.copy(alpha = 0.85f),
-                                maxLines = 1
-                            )
-                        }
-                        Text(
-                            BnFormat.timeSeconds(now, tz),
-                            fontSize = 22.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = GlowGreen,
-                            style = glowStyle
-                        )
-                        Text(
-                            "Developed by Md. Rezwanul Islam",
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = GlowGreen,
-                            style = glowStyle
-                        )
-                    }
-                    GlassCard(
-                        modifier = Modifier.size(36.dp),
-                        shape = CircleShape,
-                        onClick = onOpenSettings
-                    ) {
-                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            Icon(
-                                Icons.Filled.Settings,
-                                contentDescription = "সেটিংস",
-                                tint = Gold,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
-        // ---------- Current waqt (large) then upcoming waqt ----------
+        // ---------- Current waqt (large) then upcoming waqt — compact ----------
         item {
             GlassCard(modifier = Modifier.fillMaxWidth().entrance(1), onClick = onOpenPrayer) {
                 Column(
-                    modifier = Modifier.padding(18.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Text("বর্তমান ওয়াক্ত", fontSize = 13.sp, color = Ivory.copy(alpha = 0.85f))
                     if (active != null) {
-                        Text(
-                            active.name,
-                            fontSize = 38.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = Gold
-                        )
-                        Text(
-                            BnFormat.time(active.start, tz) + " – " + BnFormat.time(active.end, tz),
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = Ivory
-                        )
-                        Text(
-                            BnFormat.clock(active.end - now),
-                            fontSize = 36.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = Ivory
-                        )
-                        Text(
-                            if (active.isPrayerTime) "ওয়াক্ত শেষ হতে বাকি" else "পরবর্তী ওয়াক্ত শুরু হতে বাকি",
-                            fontSize = 12.sp,
-                            color = Ivory.copy(alpha = 0.75f)
-                        )
-                        GoldProgress(active.progress(now))
-                    } else {
-                        Text("এই অবস্থানের জন্য সময় নির্ণয় করা যায়নি।", color = Ivory)
-                    }
-                    if (currentRestricted != null) {
-                        Text(
-                            "এখন " + currentRestricted.title + " (" +
-                                (if (currentRestricted.ruling == TimeRuling.FORBIDDEN) "নিষিদ্ধ" else "মাকরুহ") +
-                                " সময়) — " + BnFormat.time(currentRestricted.end, tz) + " পর্যন্ত",
-                            fontSize = 12.sp,
-                            color = Color(0xFFFFC9A8)
-                        )
-                    }
-                    HorizontalDivider(color = Gold.copy(alpha = 0.28f))
-                    Text("আগামী ওয়াক্ত", fontSize = 12.sp, color = Ivory.copy(alpha = 0.8f))
-                    if (next != null) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Column {
-                                Text(next.name, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Gold)
+                                Text("বর্তমান ওয়াক্ত", fontSize = 10.sp, color = Ivory.copy(alpha = 0.8f))
                                 Text(
-                                    "শুরু " + BnFormat.time(next.time, tz),
+                                    active.name,
+                                    fontSize = 26.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = Gold
+                                )
+                                Text(
+                                    BnFormat.time(active.start, tz) + " – " + BnFormat.time(active.end, tz),
                                     fontSize = 12.sp,
-                                    color = Ivory.copy(alpha = 0.9f)
+                                    color = Ivory
                                 )
                             }
                             Column(horizontalAlignment = Alignment.End) {
                                 Text(
-                                    BnFormat.clock(next.time - now),
-                                    fontSize = 18.sp,
-                                    fontWeight = FontWeight.Bold,
+                                    BnFormat.clock(active.end - now),
+                                    fontSize = 26.sp,
+                                    fontWeight = FontWeight.ExtraBold,
                                     color = Ivory
                                 )
-                                Text("শুরু হতে বাকি", fontSize = 11.sp, color = Ivory.copy(alpha = 0.7f))
+                                Text(
+                                    if (active.isPrayerTime) "শেষ হতে বাকি" else "পরবর্তী শুরু হতে",
+                                    fontSize = 10.sp,
+                                    color = Ivory.copy(alpha = 0.75f)
+                                )
                             }
+                        }
+                        GoldProgress(active.progress(now))
+                    } else {
+                        Text("এই অবস্থানের জন্য সময় নির্ণয় করা যায়নি।", color = Ivory, fontSize = 12.sp)
+                    }
+                    if (currentRestricted != null) {
+                        Text(
+                            "এখন " + currentRestricted.title + " (" +
+                                (if (currentRestricted.ruling == TimeRuling.FORBIDDEN) "নিষিদ্ধ" else "মাকরুহ") +
+                                " সময়) — " + BnFormat.time(currentRestricted.end, tz) + " পর্যন্ত",
+                            fontSize = 11.sp,
+                            color = Color(0xFFFFC9A8)
+                        )
+                    }
+                    if (next != null) {
+                        HorizontalDivider(color = Gold.copy(alpha = 0.25f))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                "আগামী: " + next.name + " · " + BnFormat.time(next.time, tz),
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Gold
+                            )
+                            Text(
+                                BnFormat.clock(next.time - now) + " বাকি",
+                                fontSize = 12.sp,
+                                color = Ivory
+                            )
                         }
                     }
                 }

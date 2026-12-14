@@ -55,28 +55,28 @@ fun PrayerSection(m: AmolModel, now: Long, onOpenNotify: () -> Unit) {
     val unconfirmed = views.count { it.state == SlotState.PENDING }
     val notifyOn = NotifySettingsStore(LocalContext.current).load().enabled
 
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         GlassCard(modifier = Modifier.fillMaxWidth(), reading = true) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                     StatTile(BnFormat.number(confirmedToday) + "/" + BnFormat.number(required.size), "আজ নিশ্চিত")
-                    StatTile(BnFormat.number(unconfirmed), "নিশ্চিত করা বাকি", color = if (unconfirmed > 0) Warn else GlassTokens.Gold)
+                    StatTile(BnFormat.number(unconfirmed), "নিশ্চিত বাকি", color = if (unconfirmed > 0) Warn else GlassTokens.Gold)
                     StatTile(BnFormat.number(kaza.size), "কাজা বাকি", color = if (kaza.isNotEmpty()) Warn else GlassTokens.Gold)
                 }
                 Text(
-                    "প্রতিটি ওয়াক্ত শেষ হলে নিশ্চিত করুন। না পড়লে \"পড়িনি\" দিন; সেটি কাজা তালিকায় থাকবে এবং কাজা আদায় করে টিক না দেওয়া পর্যন্ত প্রতি ওয়াক্তে বিজ্ঞপ্তি আসবে।",
-                    fontSize = 11.sp,
-                    color = GlassTokens.Ivory.copy(alpha = 0.8f)
+                    "ওয়াক্ত শেষে নিশ্চিত করুন। \"পড়িনি\" দিলে কাজা তালিকায় যাবে; কাজা আদায় না হওয়া পর্যন্ত স্মরণ আসবে।",
+                    fontSize = 10.sp,
+                    color = GlassTokens.Ivory.copy(alpha = 0.75f)
                 )
                 if (!notifyOn) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            "বিজ্ঞপ্তি বন্ধ আছে — কাজা স্মরণ আসবে না।",
-                            fontSize = 11.sp,
+                            "বিজ্ঞপ্তি বন্ধ — কাজা স্মরণ আসবে না।",
+                            fontSize = 10.sp,
                             color = Warn,
                             modifier = Modifier.weight(1f)
                         )
-                        GlassChip("চালু করুন", false, onClick = onOpenNotify)
+                        GlassChip("চালু করুন", false, compact = true, onClick = onOpenNotify)
                     }
                 }
             }
@@ -84,20 +84,29 @@ fun PrayerSection(m: AmolModel, now: Long, onOpenNotify: () -> Unit) {
 
         if (profile.gender == Gender.FEMALE) PeriodCard(m, now)
 
-        Heading("আজকের নামাজ")
-        if (todayViews.isEmpty()) Note("আজকের জন্য ওয়াক্ত নির্ণয় করা যায়নি।")
-        todayViews.forEach { SlotCard(it, m, tz) }
-
+        GroupCard("আজকের নামাজ", todayViews, m, tz, "আজকের জন্য ওয়াক্ত নির্ণয় করা যায়নি।")
         if (pendingOld.isNotEmpty()) {
-            Heading("নিশ্চিত করা বাকি (${BnFormat.number(pendingOld.size)})")
-            pendingOld.takeLast(40).reversed().forEach { SlotCard(it, m, tz) }
+            GroupCard("নিশ্চিত করা বাকি (${BnFormat.number(pendingOld.size)})", pendingOld.takeLast(40).reversed(), m, tz, "")
             if (pendingOld.size > 40) Note("আরও ${BnFormat.number(pendingOld.size - 40)}টি পুরোনো ওয়াক্ত বাকি আছে।")
         }
-
         if (kaza.isNotEmpty()) {
-            Heading("কাজা তালিকা (${BnFormat.number(kaza.size)})")
-            kaza.takeLast(40).reversed().forEach { SlotCard(it, m, tz) }
+            GroupCard("কাজা তালিকা (${BnFormat.number(kaza.size)})", kaza.takeLast(40).reversed(), m, tz, "")
             if (kaza.size > 40) Note("আরও ${BnFormat.number(kaza.size - 40)}টি কাজা আছে।")
+        }
+    }
+}
+
+/** One card holding many compact prayer rows. */
+@Composable
+private fun GroupCard(title: String, views: List<SlotView>, m: AmolModel, tz: java.util.TimeZone, emptyText: String) {
+    GlassCard(modifier = Modifier.fillMaxWidth(), reading = true) {
+        Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(title, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = GlassTokens.Gold)
+            if (views.isEmpty() && emptyText.isNotEmpty()) Note(emptyText)
+            views.forEachIndexed { i, v ->
+                if (i > 0) androidx.compose.material3.HorizontalDivider(color = GlassTokens.Gold.copy(alpha = 0.18f))
+                SlotRow(v, m, tz)
+            }
         }
     }
 }
@@ -124,44 +133,36 @@ private fun stateLabel(s: SlotState): String = when (s) {
 }
 
 @Composable
-private fun SlotCard(v: SlotView, m: AmolModel, tz: java.util.TimeZone) {
+private fun SlotRow(v: SlotView, m: AmolModel, tz: java.util.TimeZone) {
     val slot = v.slot
     val s = v.state
     val warn = s == SlotState.PENDING || s == SlotState.MISSED
-    GlassCard(modifier = Modifier.fillMaxWidth(), reading = true) {
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(PrayerTracking.NAMES[slot.index], fontSize = 17.sp, fontWeight = FontWeight.Bold, color = GlassTokens.Gold)
-                    Text(
-                        BnFormat.dayAndMonth(slot.start, tz) + " • " + BnFormat.time(slot.start, tz) + " – " + BnFormat.time(slot.end, tz),
-                        fontSize = 11.sp,
-                        color = GlassTokens.Ivory.copy(alpha = 0.75f)
-                    )
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                PrayerTracking.NAMES[slot.index], fontSize = 15.sp, fontWeight = FontWeight.Bold,
+                color = GlassTokens.Gold, modifier = Modifier.padding(end = 8.dp)
+            )
+            Text(
+                BnFormat.dayAndMonth(slot.start, tz) + " · " + BnFormat.time(slot.start, tz) + "–" + BnFormat.time(slot.end, tz),
+                fontSize = 10.sp, color = GlassTokens.Ivory.copy(alpha = 0.75f), modifier = Modifier.weight(1f)
+            )
+            Text(
+                stateLabel(s), fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                color = if (warn) Warn else GlassTokens.Ivory
+            )
+        }
+        when (s) {
+            SlotState.UPCOMING, SlotState.EXEMPT -> {}
+            SlotState.KAZA_DONE -> GlassChip("কাজা ফিরিয়ে নিন", false, compact = true) { m.mark(slot.key, PrayerMark.MISSED) }
+            else -> Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+                GlassChip("একা", s == SlotState.ALONE, Modifier.weight(1f), compact = true) { m.mark(slot.key, PrayerMark.ALONE) }
+                GlassChip("জামাতে", s == SlotState.JAMAAT, Modifier.weight(1f), compact = true) { m.mark(slot.key, PrayerMark.JAMAAT) }
+                if (s != SlotState.OPEN) {
+                    GlassChip("পড়িনি", s == SlotState.MISSED, Modifier.weight(1f), accent = Warn, compact = true) { m.mark(slot.key, PrayerMark.MISSED) }
                 }
-                Text(
-                    stateLabel(s),
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = if (warn) Warn else GlassTokens.Ivory
-                )
-            }
-            when (s) {
-                SlotState.UPCOMING, SlotState.EXEMPT -> {}
-                SlotState.KAZA_DONE -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    GlassChip("কাজা ফিরিয়ে নিন", false) { m.mark(slot.key, PrayerMark.MISSED) }
-                }
-                else -> {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                        GlassChip("একা পড়েছি", s == SlotState.ALONE, Modifier.weight(1f)) { m.mark(slot.key, PrayerMark.ALONE) }
-                        GlassChip("জামাতে পড়েছি", s == SlotState.JAMAAT, Modifier.weight(1f)) { m.mark(slot.key, PrayerMark.JAMAAT) }
-                        if (s != SlotState.OPEN) {
-                            GlassChip("পড়িনি", s == SlotState.MISSED, Modifier.weight(1f), accent = Warn) { m.mark(slot.key, PrayerMark.MISSED) }
-                        }
-                    }
-                    if (s == SlotState.MISSED) {
-                        GlassChip("কাজা আদায় হয়েছে", false, Modifier.fillMaxWidth()) { m.mark(slot.key, PrayerMark.KAZA_DONE) }
-                    }
+                if (s == SlotState.MISSED) {
+                    GlassChip("কাজা হয়েছে", false, Modifier.weight(1f), compact = true) { m.mark(slot.key, PrayerMark.KAZA_DONE) }
                 }
             }
         }
@@ -174,7 +175,7 @@ private fun PeriodCard(m: AmolModel, now: Long) {
     val ongoing = m.periods.lastOrNull { it.end == 0L }
     var askStart by remember { mutableStateOf<Boolean?>(null) } // null = closed, value = nifas?
     GlassCard(modifier = Modifier.fillMaxWidth(), reading = true) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text("ঋতুকাল / নিফাস", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = GlassTokens.Gold)
             if (ongoing != null) {
                 Text(
@@ -192,8 +193,8 @@ private fun PeriodCard(m: AmolModel, now: Long) {
                 }
             } else {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    GlassChip("ঋতুকাল শুরু হয়েছে", false, Modifier.weight(1f)) { askStart = false }
-                    GlassChip("নিফাস শুরু হয়েছে", false, Modifier.weight(1f)) { askStart = true }
+                    GlassChip("ঋতুকাল শুরু", false, Modifier.weight(1f), compact = true) { askStart = false }
+                    GlassChip("নিফাস শুরু", false, Modifier.weight(1f), compact = true) { askStart = true }
                 }
             }
             val recent = m.periods.filter { it.end != 0L }.takeLast(3).reversed()

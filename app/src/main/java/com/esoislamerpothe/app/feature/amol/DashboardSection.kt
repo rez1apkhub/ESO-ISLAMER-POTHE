@@ -111,16 +111,16 @@ fun DashboardSection(m: AmolModel, now: Long) {
         TasbihStatsCalc.compute(TasbihStore(context).log(), today)
     }
 
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
             DashRange.entries.forEach { r ->
-                GlassChip(r.label, range == r, Modifier.weight(1f)) { range = r }
+                GlassChip(r.label, range == r, Modifier.weight(1f), compact = true) { range = r }
             }
         }
 
         // ---------- Consistency index ----------
         GlassCard(modifier = Modifier.fillMaxWidth(), reading = true) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 Text("ধারাবাহিকতা সূচক", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = GlassTokens.Gold)
                 Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     Text(BnFormat.number(stats.index), fontSize = 48.sp, fontWeight = FontWeight.ExtraBold, color = GlassTokens.Gold)
@@ -152,7 +152,7 @@ fun DashboardSection(m: AmolModel, now: Long) {
 
         // ---------- Prayers ----------
         GlassCard(modifier = Modifier.fillMaxWidth(), reading = true) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 Text("নামাজ", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = GlassTokens.Gold)
                 if (stats.expected == 0) {
                     Text("এই সময়ে হিসাবযোগ্য নামাজ এখনও নেই।", fontSize = 12.sp)
@@ -181,7 +181,7 @@ fun DashboardSection(m: AmolModel, now: Long) {
 
         // ---------- Good deeds & sins ----------
         GlassCard(modifier = Modifier.fillMaxWidth(), reading = true) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 Text("ভালো আমল", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = GlassTokens.Gold)
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                     StatTile(BnFormat.number(stats.goodTicks), "মোট আমল")
@@ -194,7 +194,7 @@ fun DashboardSection(m: AmolModel, now: Long) {
             }
         }
         GlassCard(modifier = Modifier.fillMaxWidth(), reading = true) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 Text("ভুল ও গুনাহ", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Warn)
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                     StatTile(BnFormat.number(stats.sinEntries), "মোট লিপিবদ্ধ", color = Warn)
@@ -218,7 +218,7 @@ fun DashboardSection(m: AmolModel, now: Long) {
 
         // ---------- Roza & tasbih ----------
         GlassCard(modifier = Modifier.fillMaxWidth(), reading = true) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 Text("রোজা ও তাসবিহ", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = GlassTokens.Gold)
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                     StatTile(BnFormat.number(fard) + "/" + BnFormat.number(ramadan.length), "রমজানের রোজা")
