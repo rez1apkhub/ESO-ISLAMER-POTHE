@@ -53,10 +53,10 @@ object GlassTokens {
     val Ivory = Color(0xFFF8F1DC)
 
     /** Glass fill opacity (top / bottom) for dashboard cards and for long-form reading surfaces. */
-    const val CardTop = 0.34f
-    const val CardBottom = 0.50f
-    const val ReadingTop = 0.70f
-    const val ReadingBottom = 0.80f
+    const val CardTop = 0.58f
+    const val CardBottom = 0.72f
+    const val ReadingTop = 0.80f
+    const val ReadingBottom = 0.88f
 
     val Corner: Dp = 22.dp
     val BorderWidth: Dp = 1.dp
@@ -164,6 +164,8 @@ fun Modifier.glassSurface(
         )
         .clip(shape)
         .background(fill)
+        // Frosted veil: a faint pale-ivory haze that softens whatever is behind the glass.
+        .background(GlassTokens.Ivory.copy(alpha = if (reading) 0.06f else 0.09f))
         .border(GlassTokens.BorderWidth, edge, shape)
 }
 
@@ -203,7 +205,7 @@ fun GlassCard(
                 .matchParentSize()
                 .background(
                     Brush.verticalGradient(
-                        0f to Color.White.copy(alpha = 0.13f),
+                        0f to Color.White.copy(alpha = 0.16f),
                         0.30f to Color.Transparent,
                         1f to Color.Transparent
                     )

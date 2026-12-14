@@ -21,8 +21,8 @@ import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.NightsStay
 import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -72,8 +72,9 @@ fun HomeScreen(
     onOpenPrayer: () -> Unit = {},
     onOpenQibla: () -> Unit = {},
     onOpenNotify: () -> Unit = {},
+    onOpenTasbih: () -> Unit = {},
     onOpenRamadan: () -> Unit = {},
-    onOpenProfile: () -> Unit = {}
+    onOpenSettings: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val settings = remember { PrayerSettingsStore(context).load() }
@@ -170,12 +171,12 @@ fun HomeScreen(
                     GlassCard(
                         modifier = Modifier.size(46.dp),
                         shape = CircleShape,
-                        onClick = onOpenProfile
+                        onClick = onOpenSettings
                     ) {
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                             Icon(
-                                Icons.Filled.Person,
-                                contentDescription = "প্রোফাইল ও সেটিংস",
+                                Icons.Filled.Settings,
+                                contentDescription = "সেটিংস",
                                 tint = Gold,
                                 modifier = Modifier.size(24.dp)
                             )
@@ -255,7 +256,7 @@ fun HomeScreen(
                 modifier = Modifier.fillMaxWidth().entrance(2),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                GlassActionButton("সময়সূচি", Modifier.weight(1f), onOpenPrayer) { GoldIcon(Icons.Filled.Schedule) }
+                GlassActionButton("তাসবিহ", Modifier.weight(1f), onOpenTasbih) { GoldIcon(Icons.Filled.TouchApp) }
                 GlassActionButton("কিবলা", Modifier.weight(1f), onOpenQibla) { GoldIcon(Icons.Filled.Explore) }
                 GlassActionButton("বিজ্ঞপ্তি", Modifier.weight(1f), onOpenNotify) { GoldIcon(Icons.Filled.Notifications) }
                 GlassActionButton("রমজান", Modifier.weight(1f), onOpenRamadan) { GoldIcon(Icons.Filled.NightsStay) }
