@@ -32,25 +32,25 @@ private val LightColors = lightColorScheme(
 )
 
 private val DarkColors = darkColorScheme(
-    primary = Color(0xFF5CF2A4),
-    onPrimary = Color(0xFF00391E),
-    primaryContainer = Color(0xFF0F5530),
-    onPrimaryContainer = Color(0xFFCDEBD8),
-    secondary = Color(0xFFFFD866),
+    primary = Color(0xFFE9C875),          // soft metallic gold
+    onPrimary = Color(0xFF3B2F00),
+    primaryContainer = Color(0xFF0E6B43),
+    onPrimaryContainer = Color(0xFFF8F1DC),
+    secondary = Color(0xFFF2D675),
     onSecondary = Color(0xFF3B2F00),
     secondaryContainer = Color(0xFF5A4700),
     onSecondaryContainer = Color(0xFFF6E7B0),
-    background = Color(0xFF020805),
-    onBackground = Color(0xFFEAF5EE),
-    surface = Color(0xFF06120C),
-    onSurface = Color(0xFFEAF5EE),
-    surfaceVariant = Color(0xFF0E2A1D),
-    onSurfaceVariant = Color(0xFFB9CFC3)
+    background = Color(0xFF04170E),       // deep emerald
+    onBackground = Color(0xFFF8F1DC),     // ivory
+    surface = Color(0xFF0A2A1B),
+    onSurface = Color(0xFFF8F1DC),
+    surfaceVariant = Color(0xFF123D28),
+    onSurfaceVariant = Color(0xFFD3DCC8)
 )
 
 @Composable
 fun EsoIslamerPotheTheme(
-    // The neon design is dark-only, whatever the phone's system setting is.
+    // The emerald-and-gold glass design is dark-only, whatever the phone's system setting is.
     darkTheme: Boolean = true,
     content: @Composable () -> Unit
 ) {

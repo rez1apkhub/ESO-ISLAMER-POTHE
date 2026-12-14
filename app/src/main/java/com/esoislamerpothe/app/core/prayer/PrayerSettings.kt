@@ -14,7 +14,9 @@ data class PrayerSettings(
     val asrMethod: AsrMethod,
     val usesGps: Boolean,
     /** Local moon-sighting adjustment for the Hijri date, -2..+2 days. */
-    val hijriOffset: Int = 0
+    val hijriOffset: Int = 0,
+    /** Manual minute tuning per prayer, order: Fajr, Dhuhr, Asr, Maghrib, Isha. Each -30..+30. */
+    val adjustMinutes: List<Int> = listOf(0, 0, 0, 0, 0)
 ) {
     val timeZone: TimeZone get() = TimeZone.getTimeZone(timeZoneId)
 
@@ -57,7 +59,8 @@ class PrayerSettingsStore(context: Context) {
             method = enumOrDefault(prefs.getString("method", null), d.method),
             asrMethod = enumOrDefault(prefs.getString("asr", null), d.asrMethod),
             usesGps = prefs.getBoolean("gps", false),
-            hijriOffset = prefs.getInt("hijri_offset", 0).coerceIn(-2, 2)
+            hijriOffset = prefs.getInt("hijri_offset", 0).coerceIn(-2, 2),
+            adjustMinutes = parseAdjust(prefs.getString("adjust", null))
         )
     }
 
@@ -71,7 +74,13 @@ class PrayerSettingsStore(context: Context) {
             .putString("asr", s.asrMethod.name)
             .putBoolean("gps", s.usesGps)
             .putInt("hijri_offset", s.hijriOffset)
+            .putString("adjust", s.adjustMinutes.joinToString(","))
             .apply()
+    }
+
+    private fun parseAdjust(raw: String?): List<Int> {
+        val parts = raw?.split(",")?.mapNotNull { it.trim().toIntOrNull() } ?: emptyList()
+        return List(5) { i -> (parts.getOrNull(i) ?: 0).coerceIn(-30, 30) }
     }
 
     private inline fun <reified T : Enum<T>> enumOrDefault(name: String?, default: T): T =

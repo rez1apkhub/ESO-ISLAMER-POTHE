@@ -1,4 +1,4 @@
-# এসো ইসলামের পথে (ESO ISLAMER POTHE)
+# হিদায়াহ (Hidayah) — formerly ESO ISLAMER POTHE
 
 Native Android app (Kotlin + Jetpack Compose + Material 3).
 
@@ -7,12 +7,13 @@ Native Android app (Kotlin + Jetpack Compose + Material 3).
 | Item | Status |
 |---|---|
 | Android project, Gradle wrapper, version catalog | Done |
-| App icon (from your artwork: legacy, round, adaptive) | Done |
+| App icon (Hidayah artwork: legacy, round, adaptive) | Done |
 | Emerald/gold light and dark themes | Done |
 | 5-tab navigation (হোম, কোরআন, ইবাদত, জ্ঞান, প্রোফাইল) | Done |
 | Home screen: holographic glass header, prayer box (start–end, sunrise/sunset), ayah/hadith/dua boxes | Done — needs on-phone visual check |
-| Floating neon pill dock (bottom navigation) | Done |
-| Neon glow tile home (logo header, live clock, quick-access, big glossy tiles) on glowing-forest photo background with animated fireflies | Written — needs on-phone visual check |
+| Floating emerald-glass navigation bar with gold outline | Done |
+| Premium emerald-and-gold glass home on the Islamic night-scene background | Written — needs on-phone visual check |
+| Prayer notifications + manual minute adjustment (Ibadah > নামাজের বিজ্ঞপ্তি) | Written — needs real-device test |
 | Hijri date (Umm al-Qura, ±2 day adjustment) | Done |
 | Daily ayah / hadith / dua | Done — 20 ayat, 23 hadith, 16 Quranic duas copied from open datasets; scholar review pending (docs/CONTENT_SOURCES.md) |
 | Holographic 3D home (tilt parallax, rainbow sheen), current-waqt time-remaining ring | Done — needs on-phone visual check |

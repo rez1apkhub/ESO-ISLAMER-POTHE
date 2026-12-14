@@ -12,7 +12,11 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import com.esoislamerpothe.app.ui.components.GlassDock
+import com.esoislamerpothe.app.ui.components.GlassNavigationBar
+import com.esoislamerpothe.app.ui.components.GlassBackdrop
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.core.tween
 import com.esoislamerpothe.app.ui.components.GlassBackground
 import com.esoislamerpothe.app.ui.components.DockItem
 import androidx.compose.ui.graphics.Color
@@ -28,6 +32,10 @@ import com.esoislamerpothe.app.feature.home.HomeScreen
 import com.esoislamerpothe.app.feature.prayer.PrayerScreen
 import com.esoislamerpothe.app.feature.ramadan.RamadanScreen
 import com.esoislamerpothe.app.feature.qibla.QiblaScreen
+import com.esoislamerpothe.app.feature.notify.NotifyScreen
+import com.esoislamerpothe.app.core.notify.PrayerAlarms
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalContext
 
 private enum class Tab(val route: String, val label: String, val icon: ImageVector) {
     Home("home", "হোম", Icons.Filled.Home),
@@ -47,10 +55,12 @@ private val quranModules = listOf(
 
 private const val ROUTE_PRAYER = "prayer"
 private const val ROUTE_QIBLA = "qibla"
+private const val ROUTE_NOTIFY = "notify"
 
 private val ibadahModules = listOf(
     ModuleItem("নামাজের সময়সূচি ও নিষিদ্ধ সময়", "অবস্থানভিত্তিক গণনা; আজান-বিজ্ঞপ্তি পরবর্তী ধাপে আসছে", ROUTE_PRAYER),
     ModuleItem("কিবলা কম্পাস", "ডিভাইস সেন্সরভিত্তিক", ROUTE_QIBLA),
+    ModuleItem("নামাজের বিজ্ঞপ্তি ও সময় সমন্বয়", "ওয়াক্ত শুরুর বিজ্ঞপ্তি, আগাম স্মরণ, মিনিট যোগ-বিয়োগ", ROUTE_NOTIFY),
     ModuleItem("ডিজিটাল তাসবিহ", "গণনা, লক্ষ্য ও সেশন"),
     ModuleItem("নামাজের হিসাব ও কাজা", "ব্যবহারকারী নিজে নিশ্চিত করলে তবেই গণনা"),
     ModuleItem("রোজা ও কাজা রোজা", "দৈনিক হিসাব ও অগ্রগতি"),
@@ -73,7 +83,7 @@ private val knowledgeModules = listOf(
 
 private val profileModules = listOf(
     ModuleItem("প্রোফাইল ও সেটিংস", "ভাষা, থিম, লোকেশন, গণনা পদ্ধতি"),
-    ModuleItem("বিজ্ঞপ্তি ব্যবস্থাপনা", "ওয়াক্ত ও আমলের স্মরণ"),
+    ModuleItem("বিজ্ঞপ্তি ব্যবস্থাপনা", "ওয়াক্তের বিজ্ঞপ্তি ও সময় সমন্বয়", ROUTE_NOTIFY),
     ModuleItem("ব্যাকআপ ও অনলাইন সমন্বয়", "ঐচ্ছিক; আপনার অনুমতি ছাড়া কিছুই পাঠানো হবে না"),
     ModuleItem("দৈনিক আমল ও অগ্রগতির প্রতিবেদন", "চার্টসহ")
 )
@@ -81,19 +91,25 @@ private val profileModules = listOf(
 @Composable
 fun AppRoot() {
     val navController = rememberNavController()
+    val appContext = LocalContext.current
+    LaunchedEffect(Unit) {
+        PrayerAlarms.ensureChannel(appContext)
+        PrayerAlarms.reschedule(appContext)
+    }
     val backStack by navController.currentBackStackEntryAsState()
     val currentRoute = backStack?.destination?.route
     val dockItems = Tab.entries.map { DockItem(it.route, it.label, it.icon) }
     val selectedRoute = when (currentRoute) {
-        ROUTE_PRAYER, ROUTE_QIBLA -> Tab.Ibadah.route
+        ROUTE_PRAYER, ROUTE_QIBLA, ROUTE_NOTIFY -> Tab.Ibadah.route
         else -> currentRoute
     }
 
-    GlassBackground {
+    val onHome = currentRoute == null || currentRoute == Tab.Home.route
+    GlassBackground(backdrop = if (onHome) GlassBackdrop.Scene else GlassBackdrop.Calm) {
         Scaffold(
             containerColor = Color.Transparent,
             bottomBar = {
-                GlassDock(
+                GlassNavigationBar(
                     items = dockItems,
                     selectedRoute = selectedRoute,
                     onSelect = { item ->
@@ -111,12 +127,24 @@ fun AppRoot() {
             NavHost(
                 navController = navController,
                 startDestination = Tab.Home.route,
-                modifier = Modifier.padding(padding)
+                modifier = Modifier.padding(padding),
+                enterTransition = { fadeIn(tween(260)) },
+                exitTransition = { fadeOut(tween(180)) },
+                popEnterTransition = { fadeIn(tween(260)) },
+                popExitTransition = { fadeOut(tween(180)) }
             ) {
                 composable(Tab.Home.route) {
                     HomeScreen(
                         onOpenPrayer = { navController.navigate(ROUTE_PRAYER) },
                         onOpenQibla = { navController.navigate(ROUTE_QIBLA) },
+                        onOpenNotify = { navController.navigate(ROUTE_NOTIFY) },
+                        onOpenProfile = {
+                            navController.navigate(Tab.Profile.route) {
+                                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                                launchSingleTop = true
+                                restoreState = true
+                            }
+                        },
                         onOpenRamadan = { navController.navigate(Tab.Ramadan.route) }
                     )
                 }
@@ -127,8 +155,11 @@ fun AppRoot() {
                 composable(Tab.Ramadan.route) { RamadanScreen() }
                 composable(ROUTE_PRAYER) { PrayerScreen() }
                 composable(ROUTE_QIBLA) { QiblaScreen() }
+                composable(ROUTE_NOTIFY) { NotifyScreen() }
                 composable(Tab.Knowledge.route) { ModuleList("ইসলামী জ্ঞান", knowledgeModules) }
-                composable(Tab.Profile.route) { ModuleList("প্রোফাইল", profileModules) }
+                composable(Tab.Profile.route) {
+                    ModuleList("প্রোফাইল", profileModules, onOpen = { navController.navigate(it) })
+                }
             }
         }
     }

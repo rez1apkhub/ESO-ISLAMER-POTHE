@@ -28,7 +28,7 @@ object PrayerSchedule {
     /** Prayer times for the calendar day (in the settings' time zone) that contains [dayMillis]. */
     fun timesFor(settings: PrayerSettings, dayMillis: Long): PrayerTimes {
         val cal = Calendar.getInstance(settings.timeZone).apply { timeInMillis = dayMillis }
-        return PrayerTimeCalculator.calculate(
+        val raw = PrayerTimeCalculator.calculate(
             year = cal.get(Calendar.YEAR),
             month = cal.get(Calendar.MONTH) + 1,
             day = cal.get(Calendar.DAY_OF_MONTH),
@@ -37,6 +37,19 @@ object PrayerSchedule {
             timeZone = settings.timeZone,
             method = settings.method,
             asrMethod = settings.asrMethod
+        )
+        return applyAdjustments(raw, settings.adjustMinutes)
+    }
+
+    /** Manual minute tuning (Fajr, Dhuhr, Asr, Maghrib, Isha). Sunrise is never shifted. */
+    fun applyAdjustments(t: PrayerTimes, adj: List<Int>): PrayerTimes {
+        fun sh(v: Long?, i: Int): Long? = v?.plus((adj.getOrNull(i) ?: 0) * 60_000L)
+        return t.copy(
+            fajr = sh(t.fajr, 0),
+            dhuhr = sh(t.dhuhr, 1),
+            asr = sh(t.asr, 2),
+            maghrib = sh(t.maghrib, 3),
+            isha = sh(t.isha, 4)
         )
     }
 

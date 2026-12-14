@@ -6,7 +6,8 @@ Phases follow your project brief. A phase is "done" only when it builds, runs an
 |---|---|---|
 | 1 | Project foundation, theme, navigation, icon, CI | Done (build verified by GitHub Actions only) |
 | 2a | Prayer times (location, methods, Hanafi Asr, forbidden times), Qibla | Written; needs real-device test |
-| 2b | Azan/prayer notifications (AlarmManager, boot reschedule, permissions), manual minute adjustment | Not started |
+| 2b | Prayer notifications (AlarmManager, boot reschedule, permissions), early reminder, manual minute adjustment | Written; needs real-device test. No azan audio yet (needs a licensed, verified recording) |
+| 2d | Premium emerald-and-gold glass redesign (Hidayah branding, new icon, scene backgrounds) | Written; needs on-phone visual check |
 | 2c | Holographic 3D home, current-waqt countdown ring, daily ayah/hadith/dua, Ramadan page + tracker | Written; needs on-phone check; scholar review of content pending |
 | 3 | Quran (verified Arabic text, translation, tafsir, tajweed, audio, bookmarks) | Not started — needs content sources/licenses |
 | 4 | Hadith, Dua, 99 Names, Tasbih | Not started — needs content sources/licenses |

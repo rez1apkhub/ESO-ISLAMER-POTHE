@@ -1,166 +1,280 @@
 package com.esoislamerpothe.app.ui.components
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
-import com.esoislamerpothe.app.R
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.esoislamerpothe.app.R
+import kotlinx.coroutines.delay
 
-/** Holographic glass palette: soft iridescent tints (mint, aqua, lilac, gold) used on glass edges and sheen. */
+/** Central design tokens for the Emerald + Gold glass design system. */
+object GlassTokens {
+    val Emerald = Color(0xFF0E6B43)
+    val EmeraldDeep = Color(0xFF04261A)
+    val Gold = Color(0xFFE9C875)
+    val GoldDeep = Color(0xFFC9A227)
+    val Ivory = Color(0xFFF8F1DC)
+
+    /** Glass fill opacity (top / bottom) for dashboard cards and for long-form reading surfaces. */
+    const val CardTop = 0.34f
+    const val CardBottom = 0.50f
+    const val ReadingTop = 0.70f
+    const val ReadingBottom = 0.80f
+
+    val Corner: Dp = 22.dp
+    val BorderWidth: Dp = 1.dp
+    val Elevation: Dp = 10.dp
+    val Gap: Dp = 14.dp
+    val ScreenPadding: Dp = 16.dp
+}
+
+/** Accent colours used by feature screens (kept from the earlier palette, retuned to emerald and gold). */
 object GlassColors {
-    val Mint = Color(0xFF8FE3C0)
-    val Aqua = Color(0xFF8CD8E8)
-    val Lilac = Color(0xFFC5B3F0)
-    val Gold = Color(0xFFF2D675)
-    val Rose = Color(0xFFF0B8D0)
+    val Mint = Color(0xFF7EE0B0)
+    val Aqua = Color(0xFF8FD9CF)
+    val Lilac = Color(0xFFD9C9A0)
+    val Gold = GlassTokens.Gold
+    val Rose = Color(0xFFE8B98A)
 }
 
 /** True when the app's own theme is dark (independent of the phone's system setting). */
 @Composable
 fun isAppDark(): Boolean = MaterialTheme.colorScheme.background.luminance() < 0.5f
 
+enum class GlassBackdrop { Scene, Calm }
+
 /**
- * Full-screen glowing-forest backdrop: the bioluminescent forest photo, darkened so text stays
- * readable, with a soft colour wash (frosted-glass feel) and animated fireflies on top.
+ * Full-screen background: the Islamic night-scene artwork. Home shows the full scene; other screens
+ * show the calmer, softly blurred version so reading stays comfortable. A light emerald overlay
+ * (not a heavy black one) keeps text readable while the artwork stays recognisable.
  */
 @Composable
-fun GlassBackground(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(Color(0xFF04130B))
-    ) {
-        Image(
-            painter = painterResource(R.drawable.bg_glow_forest),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize()
-        )
-        // Darken for readability + gentle colour wash and frosted haze.
-        Box(
-            Modifier
-                .fillMaxSize()
-                .drawBehind {
-                    drawRect(
-                        brush = Brush.verticalGradient(
-                            0f to Color(0xFF020B06).copy(alpha = 0.55f),
-                            0.5f to Color(0xFF03150C).copy(alpha = 0.42f),
-                            1f to Color(0xFF020B06).copy(alpha = 0.70f)
+fun GlassBackground(
+    modifier: Modifier = Modifier,
+    backdrop: GlassBackdrop = GlassBackdrop.Scene,
+    content: @Composable () -> Unit
+) {
+    Box(modifier = modifier.fillMaxSize().background(GlassTokens.EmeraldDeep)) {
+        Crossfade(targetState = backdrop, animationSpec = tween(350), label = "backdrop") { b ->
+            Box(Modifier.fillMaxSize()) {
+                Image(
+                    painter = painterResource(
+                        if (b == GlassBackdrop.Scene) R.drawable.bg_scene else R.drawable.bg_calm
+                    ),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
+                )
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .background(
+                            Brush.verticalGradient(
+                                if (b == GlassBackdrop.Scene) {
+                                    listOf(
+                                        Color(0xFF031A10).copy(alpha = 0.10f),
+                                        Color(0xFF031A10).copy(alpha = 0.34f),
+                                        Color(0xFF031A10).copy(alpha = 0.55f)
+                                    )
+                                } else {
+                                    listOf(
+                                        Color(0xFF031A10).copy(alpha = 0.30f),
+                                        Color(0xFF031A10).copy(alpha = 0.42f),
+                                        Color(0xFF031A10).copy(alpha = 0.58f)
+                                    )
+                                }
+                            )
                         )
-                    )
-                    drawRect(
-                        brush = Brush.radialGradient(
-                            colors = listOf(Color(0xFF4DA3FF).copy(alpha = 0.16f), Color.Transparent),
-                            center = Offset(size.width, size.height * 0.25f),
-                            radius = size.width * 0.9f
-                        )
-                    )
-                    drawRect(
-                        brush = Brush.radialGradient(
-                            colors = listOf(Color(0xFFB66BFF).copy(alpha = 0.14f), Color.Transparent),
-                            center = Offset(0f, size.height * 0.7f),
-                            radius = size.width * 0.9f
-                        )
-                    )
-                    drawRect(Color.White.copy(alpha = 0.03f))
-                }
-        )
-        Fireflies()
+                )
+            }
+        }
         content()
     }
 }
 
 /**
- * A holographic 3D glass surface: translucent diagonal-sheen fill, a bright top-left rim light,
- * an iridescent border, and a soft drop shadow for lift.
+ * Translucent emerald glass: soft gradient fill, a pale-gold edge that is brightest at the top-left,
+ * and a diffused drop shadow. [reading] makes the surface more opaque for Arabic and long-form text.
  */
 fun Modifier.glassSurface(
-    shape: Shape = RoundedCornerShape(24.dp),
-    dark: Boolean,
-    elevation: Dp = 12.dp,
-    tint: Color = GlassColors.Mint
+    shape: Shape = RoundedCornerShape(GlassTokens.Corner),
+    reading: Boolean = false,
+    accent: Color = GlassTokens.Gold,
+    elevation: Dp = GlassTokens.Elevation
 ): Modifier {
-    val fill = if (dark) {
-        Brush.linearGradient(
-            listOf(
-                Color.White.copy(alpha = 0.14f),
-                tint.copy(alpha = 0.10f),
-                Color.White.copy(alpha = 0.04f)
-            )
+    val top = if (reading) GlassTokens.ReadingTop else GlassTokens.CardTop
+    val bottom = if (reading) GlassTokens.ReadingBottom else GlassTokens.CardBottom
+    val fill = Brush.verticalGradient(
+        listOf(
+            GlassTokens.Emerald.copy(alpha = top),
+            GlassTokens.EmeraldDeep.copy(alpha = bottom)
         )
-    } else {
-        Brush.linearGradient(
-            listOf(
-                Color.White.copy(alpha = 0.78f),
-                tint.copy(alpha = 0.22f),
-                Color.White.copy(alpha = 0.42f)
-            )
-        )
-    }
-    val border = BorderStroke(
-        1.5.dp,
-        Brush.linearGradient(
-            listOf(
-                Color.White.copy(alpha = if (dark) 0.70f else 0.95f),
-                GlassColors.Aqua.copy(alpha = 0.7f),
-                GlassColors.Lilac.copy(alpha = 0.65f),
-                GlassColors.Gold.copy(alpha = 0.7f),
-                Color.White.copy(alpha = if (dark) 0.30f else 0.6f)
-            )
+    )
+    val edge = Brush.linearGradient(
+        listOf(
+            accent.copy(alpha = 0.70f),
+            Color.White.copy(alpha = 0.22f),
+            accent.copy(alpha = 0.20f),
+            Color.White.copy(alpha = 0.12f)
         )
     )
     return this
         .shadow(
             elevation = elevation,
             shape = shape,
-            ambientColor = tint.copy(alpha = 0.5f),
-            spotColor = tint.copy(alpha = 0.7f)
+            ambientColor = Color.Black.copy(alpha = 0.45f),
+            spotColor = Color.Black.copy(alpha = 0.55f)
         )
         .clip(shape)
         .background(fill)
-        .border(border, shape)
+        .border(GlassTokens.BorderWidth, edge, shape)
 }
 
-/** Glass box with a bright specular highlight along the top edge (gives the raised, 3D look). */
+/**
+ * The basic glass card. Clickable cards sink slightly when pressed. A soft inner highlight along
+ * the top edge gives the raised, glassy look.
+ */
 @Composable
-fun GlassBox(
+fun GlassCard(
     modifier: Modifier = Modifier,
-    tint: Color = GlassColors.Mint,
-    shape: Shape = RoundedCornerShape(24.dp),
+    shape: Shape = RoundedCornerShape(GlassTokens.Corner),
+    accent: Color = GlassTokens.Gold,
+    reading: Boolean = false,
+    onClick: (() -> Unit)? = null,
     content: @Composable () -> Unit
 ) {
-    val dark = isAppDark()
-    Box(modifier = modifier.glassSurface(shape = shape, dark = dark, tint = tint)) {
-        // Specular highlight: bright at the top, fading down.
+    val source = remember { MutableInteractionSource() }
+    val pressed by source.collectIsPressedAsState()
+    val scale by animateFloatAsState(if (pressed) 0.975f else 1f, tween(120), label = "press")
+    Box(
+        modifier = modifier
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
+            .glassSurface(shape = shape, reading = reading, accent = accent)
+            .then(
+                if (onClick != null) {
+                    Modifier.clickable(interactionSource = source, indication = null, onClick = onClick)
+                } else {
+                    Modifier
+                }
+            )
+    ) {
         Box(
             Modifier
                 .matchParentSize()
                 .background(
                     Brush.verticalGradient(
-                        0f to Color.White.copy(alpha = if (dark) 0.14f else 0.45f),
-                        0.35f to Color.Transparent,
+                        0f to Color.White.copy(alpha = 0.13f),
+                        0.30f to Color.Transparent,
                         1f to Color.Transparent
                     )
                 )
         )
         content()
+    }
+}
+
+/** Backwards-compatible name used by the feature screens. */
+@Composable
+fun GlassBox(
+    modifier: Modifier = Modifier,
+    tint: Color = GlassColors.Mint,
+    shape: Shape = RoundedCornerShape(GlassTokens.Corner),
+    content: @Composable () -> Unit
+) {
+    GlassCard(modifier = modifier, shape = shape, content = content)
+}
+
+/** A section: gold heading and a stack of glass content below it. */
+@Composable
+fun GlassSectionContainer(
+    title: String,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit
+) {
+    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(
+            title,
+            modifier = Modifier.padding(start = 4.dp),
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Bold,
+            color = GlassTokens.Gold
+        )
+        content()
+    }
+}
+
+/** Compact glass button with an icon slot and a label (quick actions). */
+@Composable
+fun GlassActionButton(
+    label: String,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+    icon: @Composable () -> Unit
+) {
+    GlassCard(modifier = modifier, shape = RoundedCornerShape(18.dp), onClick = onClick) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 12.dp, horizontal = 6.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            icon()
+            Text(label, fontSize = 12.sp, fontWeight = FontWeight.Medium, color = GlassTokens.Ivory)
+        }
+    }
+}
+
+/** Gentle one-time entrance: fades in and slides up a little, staggered by [index]. */
+fun Modifier.entrance(index: Int): Modifier = composed {
+    var shown by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        delay(70L * index.coerceIn(0, 6))
+        shown = true
+    }
+    val p by animateFloatAsState(if (shown) 1f else 0f, tween(420), label = "entrance")
+    this.graphicsLayer {
+        alpha = p
+        translationY = (1f - p) * 22.dp.toPx()
     }
 }
