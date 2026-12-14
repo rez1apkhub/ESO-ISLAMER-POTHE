@@ -14,6 +14,8 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.esoislamerpothe.app.MainActivity
 import com.esoislamerpothe.app.R
+import com.esoislamerpothe.app.core.amol.AmolStore
+import com.esoislamerpothe.app.core.amol.PrayerTracking
 import com.esoislamerpothe.app.core.common.BnFormat
 import com.esoislamerpothe.app.core.prayer.PrayerSettingsStore
 
@@ -109,12 +111,47 @@ object PrayerAlarms {
         nm.notify((prayerTime / 60_000L).toInt() + minutesBefore, n)
     }
 
+    /** Reminder about prayers still owed: kaza (missed) and waqts the user has not confirmed. */
+    fun showKazaReminder(context: Context, now: Long) {
+        if (!hasNotificationPermission(context)) return
+        val store = AmolStore(context)
+        val profile = store.profile() ?: return
+        val ps = PrayerSettingsStore(context).load()
+        val c = PrayerTracking.counts(ps, store.marks(), store.periods(), profile, now)
+        if (c.kaza == 0 && c.unconfirmed == 0) return
+        ensureChannel(context)
+        val parts = mutableListOf<String>()
+        if (c.kaza > 0) parts += "কাজা নামাজ বাকি: " + BnFormat.number(c.kaza) + "টি"
+        if (c.unconfirmed > 0) parts += "নিশ্চিত করা বাকি: " + BnFormat.number(c.unconfirmed) + "টি ওয়াক্ত"
+        val open = PendingIntent.getActivity(
+            context, 1, Intent(context, MainActivity::class.java),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val n = NotificationCompat.Builder(context, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_stat_prayer)
+            .setContentTitle("আমল ট্র্যাকার: নামাজের হিসাব বাকি")
+            .setContentText(parts.joinToString(" • ") + " — আদায় করে টিক দিন")
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setAutoCancel(true)
+            .setContentIntent(open)
+            .build()
+        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        nm.notify(7001, n)
+    }
+
     fun handleAlarm(context: Context, intent: Intent) {
         val prayerTime = intent.getLongExtra(EXTRA_PRAYER_TIME, 0L)
         val index = intent.getIntExtra(EXTRA_INDEX, -1)
         val before = intent.getIntExtra(EXTRA_BEFORE, 0)
         if (prayerTime > 0L && index in 0..4) {
-            show(context, NotifyPlanner.NAMES[index], prayerTime, before)
+            val ns = NotifySettingsStore(context).load()
+            if (ns.enabled && ns.perPrayer.getOrNull(index) == true) {
+                show(context, NotifyPlanner.NAMES[index], prayerTime, before)
+            }
+            if (before == 0 && ns.enabled && ns.kazaReminders) {
+                showKazaReminder(context, System.currentTimeMillis())
+            }
         }
         reschedule(context)
     }

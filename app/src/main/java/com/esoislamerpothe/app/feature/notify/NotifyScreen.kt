@@ -144,6 +144,22 @@ fun NotifyScreen(modifier: Modifier = Modifier) {
 
         item {
             GlassBox(modifier = Modifier.fillMaxWidth()) {
+                Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("কাজা ও অনিশ্চিত নামাজের স্মরণ", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                        Text(
+                            "আমল ট্র্যাকারে কাজা বা নিশ্চিত-না-করা নামাজ থাকলে প্রতি ওয়াক্তের শুরুতে মনে করানো হবে।",
+                            fontSize = 12.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Switch(checked = ns.kazaReminders, onCheckedChange = { applyNotify(ns.copy(kazaReminders = it)) })
+                }
+            }
+        }
+
+        item {
+            GlassBox(modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text("আগাম স্মরণ", fontWeight = FontWeight.Bold, fontSize = 16.sp)
                     Text(

@@ -9,7 +9,9 @@ data class NotifySettings(
     /** Order: Fajr, Dhuhr, Asr, Maghrib, Isha. */
     val perPrayer: List<Boolean> = listOf(true, true, true, true, true),
     /** Extra reminder this many minutes before the prayer starts; 0 = no early reminder. */
-    val remindBefore: Int = 0
+    val remindBefore: Int = 0,
+    /** Also wake at every waqt to remind about kaza / unconfirmed prayers (amol tracker). */
+    val kazaReminders: Boolean = true
 )
 
 /** One alarm to be fired: [triggerAt] is when to notify; [prayerTime] is when the prayer begins. */
@@ -35,9 +37,10 @@ object NotifyPlanner {
             val times = listOf(t.fajr, t.dhuhr, t.asr, t.maghrib, t.isha)
             for (i in 0..4) {
                 val pt = times[i] ?: continue
-                if (ns.perPrayer.getOrNull(i) != true) continue
+                val announce = ns.perPrayer.getOrNull(i) == true
+                if (!announce && !ns.kazaReminders) continue
                 if (pt > now) found += PlannedAlarm(pt, pt, i, NAMES[i], 0)
-                if (ns.remindBefore > 0) {
+                if (announce && ns.remindBefore > 0) {
                     val early = pt - ns.remindBefore * 60_000L
                     if (early > now) found += PlannedAlarm(early, pt, i, NAMES[i], ns.remindBefore)
                 }

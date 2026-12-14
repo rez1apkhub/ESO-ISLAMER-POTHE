@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.NightsStay
@@ -43,6 +44,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.esoislamerpothe.app.core.amol.AmolStore
+import com.esoislamerpothe.app.core.amol.PrayerTracking
+import com.esoislamerpothe.app.core.amol.SlotState
 import com.esoislamerpothe.app.core.calendar.HijriCalendar
 import com.esoislamerpothe.app.core.common.BnFormat
 import com.esoislamerpothe.app.core.content.DailyContent
@@ -73,6 +77,7 @@ fun HomeScreen(
     onOpenQibla: () -> Unit = {},
     onOpenNotify: () -> Unit = {},
     onOpenTasbih: () -> Unit = {},
+    onOpenAmol: () -> Unit = {},
     onOpenRamadan: () -> Unit = {},
     onOpenSettings: () -> Unit = {}
 ) {
@@ -103,6 +108,19 @@ fun HomeScreen(
     val fastedDays = remember(ramadan.hijriYear) {
         val bits = RamadanTrackerStore(context).load(ramadan.hijriYear)
         (0 until RamadanTrackerStore.DAYS).count { bits[it * RamadanTrackerStore.KINDS] }
+    }
+    val amolStore = remember { AmolStore(context) }
+    val amolProfile = remember { amolStore.profile() }
+    val amolCounts = if (amolProfile == null) null else remember(minuteKey) {
+        val marks = amolStore.marks()
+        val periods = amolStore.periods()
+        val views = PrayerTracking.allViews(settings, marks, periods, amolProfile, now)
+        val tzDay = com.esoislamerpothe.app.core.amol.LocalDay.of(now, tz)
+        val todayV = views.filter { it.slot.day == tzDay && it.state != SlotState.EXEMPT && it.slot.start <= now }
+        val confirmed = todayV.count {
+            it.state == SlotState.ALONE || it.state == SlotState.JAMAAT || it.state == SlotState.MISSED || it.state == SlotState.KAZA_DONE
+        }
+        Triple(confirmed to todayV.size, views.count { it.state == SlotState.MISSED }, views.count { it.state == SlotState.PENDING })
     }
     val dayOfYear = remember(hourKey) {
         Calendar.getInstance(tz).apply { timeInMillis = now }.get(Calendar.DAY_OF_YEAR)
@@ -258,7 +276,7 @@ fun HomeScreen(
             ) {
                 GlassActionButton("তাসবিহ", Modifier.weight(1f), onOpenTasbih) { GoldIcon(Icons.Filled.TouchApp) }
                 GlassActionButton("কিবলা", Modifier.weight(1f), onOpenQibla) { GoldIcon(Icons.Filled.Explore) }
-                GlassActionButton("বিজ্ঞপ্তি", Modifier.weight(1f), onOpenNotify) { GoldIcon(Icons.Filled.Notifications) }
+                GlassActionButton("আমল", Modifier.weight(1f), onOpenAmol) { GoldIcon(Icons.Filled.CheckCircle) }
                 GlassActionButton("রমজান", Modifier.weight(1f), onOpenRamadan) { GoldIcon(Icons.Filled.NightsStay) }
             }
         }
@@ -333,9 +351,26 @@ fun HomeScreen(
             }
         }
 
-        // ---------- Worship dashboard: Ramadan / fasting ----------
+        // ---------- Worship dashboard: amol tracker + Ramadan / fasting ----------
         item {
             GlassSectionContainer("ইবাদত ড্যাশবোর্ড", Modifier.entrance(5)) {
+              Column(verticalArrangement = Arrangement.spacedBy(GlassTokens.Gap)) {
+                if (amolCounts != null) {
+                    GlassCard(modifier = Modifier.fillMaxWidth(), onClick = onOpenAmol) {
+                        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text("আমল ট্র্যাকার", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Gold)
+                            Text(
+                                "আজ নামাজ নিশ্চিত: " + BnFormat.number(amolCounts.first.first) + "/" + BnFormat.number(amolCounts.first.second),
+                                fontSize = 14.sp, color = Ivory
+                            )
+                            Text(
+                                "কাজা বাকি: " + BnFormat.number(amolCounts.second) + " • নিশ্চিত করা বাকি: " + BnFormat.number(amolCounts.third),
+                                fontSize = 12.sp,
+                                color = if (amolCounts.second + amolCounts.third > 0) Color(0xFFFFB38A) else Ivory.copy(alpha = 0.85f)
+                            )
+                        }
+                    }
+                }
                 GlassCard(modifier = Modifier.fillMaxWidth(), onClick = onOpenRamadan) {
                     Column(
                         modifier = Modifier.padding(18.dp),
@@ -368,6 +403,7 @@ fun HomeScreen(
                         )
                     }
                 }
+              }
             }
         }
     }

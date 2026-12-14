@@ -38,8 +38,19 @@ class NotifyPlannerTest {
     }
 
     @Test fun disabledPrayerIsSkipped() {
-        val ns = NotifySettings(enabled = true, perPrayer = listOf(true, false, true, true, true))
+        val ns = NotifySettings(enabled = true, perPrayer = listOf(true, false, true, true, true), kazaReminders = false)
         assertEquals("আসর", NotifyPlanner.next(ps, ns, at(8, 0))!!.name)
+    }
+
+    @Test fun kazaRemindersKeepAlarmsOnForDisabledPrayers() {
+        val ns = NotifySettings(enabled = true, perPrayer = listOf(true, false, true, true, true), kazaReminders = true)
+        assertEquals("যোহর", NotifyPlanner.next(ps, ns, at(8, 0))!!.name)
+    }
+
+    @Test fun earlyReminderOnlyForEnabledPrayers() {
+        val ns = NotifySettings(enabled = true, perPrayer = listOf(true, false, true, true, true), remindBefore = 10, kazaReminders = true)
+        val a = NotifyPlanner.next(ps, ns, at(8, 0))!!
+        assertEquals(0, a.minutesBefore) // Dhuhr has no early reminder because it is switched off
     }
 
     @Test fun afterIshaGoesToTomorrowFajr() {

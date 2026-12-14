@@ -7,7 +7,7 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.NightsStay
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.School
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -36,14 +36,21 @@ import com.esoislamerpothe.app.feature.notify.NotifyScreen
 import com.esoislamerpothe.app.feature.tasbih.TasbihScreen
 import com.esoislamerpothe.app.core.notify.PrayerAlarms
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.esoislamerpothe.app.core.amol.AmolStore
+import com.esoislamerpothe.app.core.amol.UserProfile
+import com.esoislamerpothe.app.feature.amol.AmolTrackerScreen
+import com.esoislamerpothe.app.feature.amol.ProfileSetupScreen
 import androidx.compose.ui.platform.LocalContext
 
 private enum class Tab(val route: String, val label: String, val icon: ImageVector) {
     Home("home", "হোম", Icons.Filled.Home),
     Quran("quran", "কোরআন", Icons.AutoMirrored.Filled.MenuBook),
     Ramadan("ramadan", "রমজান", Icons.Filled.NightsStay),
-    Ibadah("ibadah", "ইবাদত", Icons.Filled.CheckCircle),
-    Knowledge("knowledge", "জ্ঞান", Icons.Filled.School),
+    Amol("amol", "আমল", Icons.Filled.CheckCircle),
+    Ibadah("ibadah", "ইবাদত", Icons.Filled.Favorite),
     Settings("settings", "সেটিংস", Icons.Filled.Settings)
 }
 
@@ -58,16 +65,16 @@ private const val ROUTE_PRAYER = "prayer"
 private const val ROUTE_QIBLA = "qibla"
 private const val ROUTE_NOTIFY = "notify"
 private const val ROUTE_TASBIH = "tasbih"
+private const val ROUTE_KNOWLEDGE = "knowledge"
 
 private val ibadahModules = listOf(
     ModuleItem("নামাজের সময়সূচি ও নিষিদ্ধ সময়", "অবস্থানভিত্তিক গণনা; আজান-বিজ্ঞপ্তি পরবর্তী ধাপে আসছে", ROUTE_PRAYER),
     ModuleItem("কিবলা কম্পাস", "ডিভাইস সেন্সরভিত্তিক", ROUTE_QIBLA),
     ModuleItem("নামাজের বিজ্ঞপ্তি ও সময় সমন্বয়", "ওয়াক্ত শুরুর বিজ্ঞপ্তি, আগাম স্মরণ, মিনিট যোগ-বিয়োগ", ROUTE_NOTIFY),
     ModuleItem("ডিজিটাল তাসবিহ", "গণনা, লক্ষ্য ও চক্র — ফোনে সংরক্ষিত", ROUTE_TASBIH),
-    ModuleItem("নামাজের হিসাব ও কাজা", "ব্যবহারকারী নিজে নিশ্চিত করলে তবেই গণনা"),
-    ModuleItem("রোজা ও কাজা রোজা", "দৈনিক হিসাব ও অগ্রগতি"),
-    ModuleItem("নফল ইবাদত ও আমল", "ব্যক্তিগত পরিকল্পনা"),
-    ModuleItem("যাকাত হিসাব", "নিসাব ও আনুমানিক হিসাব")
+    ModuleItem("আমল ট্র্যাকার", "নামাজ, কাজা, রোজা, ভালো আমল, গুনাহ ও ড্যাশবোর্ড", Tab.Amol.route),
+    ModuleItem("যাকাত হিসাব", "নিসাব ও আনুমানিক হিসাব"),
+    ModuleItem("ইসলামী জ্ঞান বিভাগ", "হাদিস, দোয়া, শিক্ষা — ধাপে ধাপে আসছে", ROUTE_KNOWLEDGE)
 )
 
 private val knowledgeModules = listOf(
@@ -93,6 +100,25 @@ private val settingsModules = listOf(
 
 @Composable
 fun AppRoot() {
+    val appContext = LocalContext.current
+    val amolStore = remember { AmolStore(appContext) }
+    var profile by remember { mutableStateOf(amolStore.profile()) }
+    val p = profile
+    if (p == null) {
+        // First launch: choose male/female once; tracking starts from this moment.
+        GlassBackground(backdrop = GlassBackdrop.Calm) {
+            ProfileSetupScreen(onDone = { g ->
+                amolStore.setProfile(UserProfile(g, System.currentTimeMillis()))
+                profile = amolStore.profile()
+            })
+        }
+        return
+    }
+    MainShell(p)
+}
+
+@Composable
+private fun MainShell(profile: UserProfile) {
     val navController = rememberNavController()
     val appContext = LocalContext.current
     LaunchedEffect(Unit) {
@@ -103,7 +129,7 @@ fun AppRoot() {
     val currentRoute = backStack?.destination?.route
     val dockItems = Tab.entries.map { DockItem(it.route, it.label, it.icon) }
     val selectedRoute = when (currentRoute) {
-        ROUTE_PRAYER, ROUTE_QIBLA, ROUTE_NOTIFY, ROUTE_TASBIH -> Tab.Ibadah.route
+        ROUTE_PRAYER, ROUTE_QIBLA, ROUTE_NOTIFY, ROUTE_TASBIH, ROUTE_KNOWLEDGE -> Tab.Ibadah.route
         else -> currentRoute
     }
 
@@ -141,6 +167,13 @@ fun AppRoot() {
                         onOpenPrayer = { navController.navigate(ROUTE_PRAYER) },
                         onOpenQibla = { navController.navigate(ROUTE_QIBLA) },
                         onOpenNotify = { navController.navigate(ROUTE_NOTIFY) },
+                        onOpenAmol = {
+                            navController.navigate(Tab.Amol.route) {
+                                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                                launchSingleTop = true
+                                restoreState = true
+                            }
+                        },
                         onOpenTasbih = { navController.navigate(ROUTE_TASBIH) },
                         onOpenSettings = {
                             navController.navigate(Tab.Settings.route) {
@@ -161,7 +194,10 @@ fun AppRoot() {
                 composable(ROUTE_QIBLA) { QiblaScreen() }
                 composable(ROUTE_NOTIFY) { NotifyScreen() }
                 composable(ROUTE_TASBIH) { TasbihScreen() }
-                composable(Tab.Knowledge.route) { ModuleList("ইসলামী জ্ঞান", knowledgeModules) }
+                composable(Tab.Amol.route) {
+                    AmolTrackerScreen(profile, onOpenNotify = { navController.navigate(ROUTE_NOTIFY) })
+                }
+                composable(ROUTE_KNOWLEDGE) { ModuleList("ইসলামী জ্ঞান", knowledgeModules) }
                 composable(Tab.Settings.route) {
                     ModuleList("সেটিংস", settingsModules, onOpen = { navController.navigate(it) })
                 }

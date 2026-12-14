@@ -32,3 +32,10 @@ inside the app before any public release. Until then, treat this build as a pers
 
 ## Not yet included
 Tafsir, tajweed, audio recitation, non-Quranic duas (Hisnul Muslim etc.), other hadith books.
+
+
+## Added with the tasbih and amol tracker (scholar review pending)
+
+- `core/tasbih/Tasbih.kt` `DhikrCatalog`: eight short, widely known phrases (Arabic, Bangla reading, plain meaning), written by the developer, NOT copied from a dataset. No virtues or rewards are attached. Must be checked by a scholar before a public release. Quranic duas in the tasbih picker come from the verified `daily_content.json`.
+- `core/amol/AmolCatalog.kt`: names of good deeds and of wrong deeds (grouped "ছোট ভুল" / "বড় গুনাহ"). Only names, no rulings. The grouping needs scholar review.
+- Rules applied by the prayer tracker (`core/amol/Amol.kt`): a waqt is exempt only when it lies entirely inside a recorded period; a missed prayer goes to the kaza list until marked made up; missed Ramadan fasts always go to the kaza-roza list. These rules, including nifas, need scholar review.

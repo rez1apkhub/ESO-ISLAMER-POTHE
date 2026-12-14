@@ -11,7 +11,8 @@ class NotifySettingsStore(context: Context) {
         return NotifySettings(
             enabled = prefs.getBoolean("enabled", false),
             perPrayer = List(5) { i -> parts.getOrNull(i) ?: true },
-            remindBefore = prefs.getInt("remind_before", 0).coerceIn(0, 60)
+            remindBefore = prefs.getInt("remind_before", 0).coerceIn(0, 60),
+            kazaReminders = prefs.getBoolean("kaza_reminders", true)
         )
     }
 
@@ -20,6 +21,7 @@ class NotifySettingsStore(context: Context) {
             .putBoolean("enabled", s.enabled)
             .putString("per_prayer", s.perPrayer.joinToString(",") { if (it) "1" else "0" })
             .putInt("remind_before", s.remindBefore)
+            .putBoolean("kaza_reminders", s.kazaReminders)
             .apply()
     }
 }

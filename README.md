@@ -13,7 +13,8 @@ Native Android app (Kotlin + Jetpack Compose + Material 3).
 | Home screen: holographic glass header, prayer box (start–end, sunrise/sunset), ayah/hadith/dua boxes | Done — needs on-phone visual check |
 | Floating emerald-glass navigation bar with gold outline | Done |
 | Premium emerald-and-gold glass home on the Islamic night-scene background | Written — needs on-phone visual check |
-| Digital Tasbih (tap counter, targets, rounds, daily total; saved on phone) | Written — needs on-phone check |
+| Digital Tasbih: thumb-zone counter, vibration (deep on every 10th and last count), tick sound in ringer mode, phrase list + Quranic duas + manual phrase, dashboard | Written — needs on-phone check |
+| আমল ট্র্যাকার: 5-waqt confirmation (alone/jamaat/missed), kaza list, kaza reminders at every waqt, menstrual-period option, roza (fard/kaza/nafl), good deeds, wrong deeds, day/week/month/year dashboard | Written — needs on-phone check and scholar review of rules |
 | Prayer notifications + manual minute adjustment (Ibadah > নামাজের বিজ্ঞপ্তি) | Written — needs real-device test |
 | Hijri date (Umm al-Qura, ±2 day adjustment) | Done |
 | Daily ayah / hadith / dua | Done — 20 ayat, 23 hadith, 16 Quranic duas copied from open datasets; scholar review pending (docs/CONTENT_SOURCES.md) |
