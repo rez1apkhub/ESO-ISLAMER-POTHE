@@ -178,7 +178,7 @@ fun Modifier.glassSurface(
     val bottom = if (reading) GlassTokens.ReadingBottom else GlassTokens.CardBottom
     val fill = Brush.verticalGradient(
         listOf(
-            GlassTokens.Emerald.copy(alpha = top),
+            (if (reading) GlassTokens.Emerald else androidx.compose.ui.graphics.lerp(GlassTokens.EmeraldDeep, accent, 0.32f)).copy(alpha = top),
             GlassTokens.EmeraldDeep.copy(alpha = bottom)
         )
     )
@@ -279,7 +279,7 @@ fun GlassBox(
     shape: Shape = RoundedCornerShape(GlassTokens.Corner),
     content: @Composable () -> Unit
 ) {
-    GlassCard(modifier = modifier, shape = shape, content = content)
+    GlassCard(modifier = modifier, shape = shape, accent = tint, content = content)
 }
 
 /** A section: gold heading and a stack of glass content below it. */
@@ -309,7 +309,7 @@ fun GlassActionButton(
     onClick: () -> Unit,
     icon: @Composable () -> Unit
 ) {
-    GlassCard(modifier = modifier, shape = RoundedCornerShape(18.dp), onClick = onClick) {
+    GlassCard(modifier = modifier, shape = RoundedCornerShape(18.dp), accent = holographicAccent(label), onClick = onClick) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -336,3 +336,5 @@ fun Modifier.entrance(index: Int): Modifier = composed {
         translationY = (1f - p) * 22.dp.toPx()
     }
 }
+
+fun holographicAccent(label: String): Color = listOf(Color(0xFF55DDBB), Color(0xFF79B9FF), Color(0xFFC39AFF), Color(0xFFFFC76B), Color(0xFFFF91BC), Color(0xFF68DDEB))[((label.hashCode() % 6) + 6) % 6]

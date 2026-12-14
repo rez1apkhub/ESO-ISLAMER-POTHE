@@ -29,7 +29,7 @@ class TapFeedback(context: Context) {
     private var loaded = false
     private var soundId = 0
     private val pool: SoundPool = SoundPool.Builder()
-        .setMaxStreams(3)
+        .setMaxStreams(1)
         .setAudioAttributes(
             AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
@@ -42,10 +42,10 @@ class TapFeedback(context: Context) {
             soundId = p.load(app, R.raw.tasbih_tick, 1)
         }
 
-    fun tap(strong: Boolean) {
-        buzz(if (strong) 160L else 22L, if (strong) 255 else 90)
-        if (audio.ringerMode == AudioManager.RINGER_MODE_NORMAL && loaded) {
-            pool.play(soundId, 1f, 1f, 1, 0, 1f)
+    fun tap(strong: Boolean, sound: Boolean = true, vibration: Boolean = true) {
+        if (vibration) buzz(if (strong) 160L else 22L, if (strong) 255 else 90)
+        if (sound && audio.ringerMode == AudioManager.RINGER_MODE_NORMAL && loaded) {
+            pool.play(soundId, 0.35f, 0.35f, 1, 0, if (strong) 0.85f else 1f)
         }
     }
 

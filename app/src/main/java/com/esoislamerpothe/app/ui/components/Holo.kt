@@ -28,5 +28,5 @@ fun HoloBox(
     depth: Float = 1f,
     content: @Composable () -> Unit
 ) {
-    GlassCard(modifier = modifier, shape = RoundedCornerShape(corner), content = content)
+    GlassCard(modifier = modifier, shape = RoundedCornerShape(corner), accent = tint, content = content)
 }

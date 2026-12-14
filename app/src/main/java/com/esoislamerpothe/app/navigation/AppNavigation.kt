@@ -75,6 +75,7 @@ private const val ROUTE_TASBIH = "tasbih"
 private const val ROUTE_KNOWLEDGE = "knowledge"
 
 private val ibadahModules = listOf(
+    ModuleItem("নামাজ শিক্ষা", "অ্যানিমেশন প্রিভিউ", "namaz_learning"),
     ModuleItem("নামাজের সময়সূচি ও নিষিদ্ধ সময়", "অবস্থানভিত্তিক গণনা; আজান-বিজ্ঞপ্তি পরবর্তী ধাপে আসছে", ROUTE_PRAYER),
     ModuleItem("কিবলা কম্পাস", "ডিভাইস সেন্সরভিত্তিক", ROUTE_QIBLA),
     ModuleItem("নামাজের বিজ্ঞপ্তি ও সময় সমন্বয়", "ওয়াক্ত শুরুর বিজ্ঞপ্তি, আগাম স্মরণ, মিনিট যোগ-বিয়োগ", ROUTE_NOTIFY),
@@ -88,7 +89,7 @@ private val knowledgeModules = listOf(
     ModuleItem("হাদিস শরিফ", "সূত্র ও মানসহ — অনুমোদিত কনটেন্ট"),
     ModuleItem("দোয়া ও জিকির", "আরবি, উচ্চারণ, অর্থ ও সূত্র"),
     ModuleItem("আল্লাহর ৯৯টি নাম", "আরবি, উচ্চারণ, অর্থ"),
-    ModuleItem("নামাজ শিক্ষা", "নারী ও পুরুষের জন্য"),
+    ModuleItem("নামাজ শিক্ষা", "অ্যানিমেশন প্রিভিউ — পর্যালোচনা বাকি", "namaz_learning"),
     ModuleItem("হজ ও ওমরাহ", "ধাপে ধাপে শিক্ষা"),
     ModuleItem("মাসআলা-মাসায়েল", "আলেম কর্তৃক পর্যালোচিত"),
     ModuleItem("জীবনী ও ইতিহাস", "রাসুলুল্লাহ ﷺ, সাহাবি ও নবীগণ"),
@@ -136,7 +137,7 @@ private fun MainShell(profile: UserProfile) {
     val currentRoute = backStack?.destination?.route
     val dockItems = Tab.entries.map { DockItem(it.route, it.label, it.icon) }
     val selectedRoute = when (currentRoute) {
-        ROUTE_PRAYER, ROUTE_QIBLA, ROUTE_NOTIFY, ROUTE_TASBIH, ROUTE_KNOWLEDGE -> Tab.Ibadah.route
+        ROUTE_PRAYER, ROUTE_QIBLA, ROUTE_NOTIFY, ROUTE_TASBIH, ROUTE_KNOWLEDGE, "namaz_learning" -> Tab.Ibadah.route
         else -> if (currentRoute != null && (currentRoute.startsWith("reader/") || currentRoute.startsWith("mushaf/"))) Tab.Quran.route else currentRoute
     }
 
@@ -213,6 +214,7 @@ private fun MainShell(profile: UserProfile) {
                     ModuleList("ইবাদত", ibadahModules, onOpen = { navController.navigate(it) })
                 }
                 composable(Tab.Ramadan.route) { RamadanScreen() }
+                composable("namaz_learning") { com.esoislamerpothe.app.feature.prayer.NamazLearningScreen() }
                 composable(ROUTE_PRAYER) { PrayerScreen() }
                 composable(ROUTE_QIBLA) { QiblaScreen() }
                 composable(ROUTE_NOTIFY) { NotifyScreen() }
@@ -220,7 +222,7 @@ private fun MainShell(profile: UserProfile) {
                 composable(Tab.Amol.route) {
                     AmolTrackerScreen(profile, onOpenNotify = { navController.navigate(ROUTE_NOTIFY) })
                 }
-                composable(ROUTE_KNOWLEDGE) { ModuleList("ইসলামী জ্ঞান", knowledgeModules) }
+                composable(ROUTE_KNOWLEDGE) { ModuleList("ইসলামী জ্ঞান", knowledgeModules, onOpen = { navController.navigate(it) }) }
                 composable(Tab.Settings.route) {
                     ModuleList("সেটিংস", settingsModules, onOpen = { navController.navigate(it) })
                 }

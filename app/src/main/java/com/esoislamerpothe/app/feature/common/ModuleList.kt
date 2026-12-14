@@ -54,6 +54,7 @@ fun ModuleList(
         items(items) { m ->
             val route = m.route
             GlassBox(
+                tint = com.esoislamerpothe.app.ui.components.holographicAccent(m.title),
                 modifier = Modifier
                     .fillMaxWidth()
                     .then(if (route != null) Modifier.clickable { onOpen(route) } else Modifier)

@@ -58,6 +58,9 @@ private data class DhikrView(val arabic: String, val title: String, val sub: Str
 fun TasbihScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val store = remember { TasbihStore(context) }
+    val prefs = remember { context.getSharedPreferences("tasbih_feedback", 0) }
+    var sound by remember { mutableStateOf(prefs.getBoolean("sound", true)) }
+    var vibration by remember { mutableStateOf(prefs.getBoolean("vibration", true)) }
     val feedback = remember { TapFeedback(context) }
     DisposableEffect(Unit) { onDispose { feedback.release() } }
 
@@ -111,6 +114,10 @@ fun TasbihScreen(modifier: Modifier = Modifier) {
             }
         }
 
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TextButton(onClick = { sound = !sound; prefs.edit().putBoolean("sound", sound).apply() }) { Text(if (sound) "শব্দ: চালু" else "শব্দ: বন্ধ") }
+            TextButton(onClick = { vibration = !vibration; prefs.edit().putBoolean("vibration", vibration).apply() }) { Text(if (vibration) "কম্পন: চালু" else "কম্পন: বন্ধ") }
+        }
         if (showDashboard) {
             TasbihDashboard(log = log, tz = tz, describe = { describe(it).title }, modifier = Modifier.weight(1f))
         } else {
@@ -187,7 +194,7 @@ fun TasbihScreen(modifier: Modifier = Modifier) {
                         update(r.state)
                         store.addTap(LocalDay.of(System.currentTimeMillis(), tz), state.selected)
                         log = store.log()
-                        feedback.tap(r.strong)
+                        feedback.tap(r.strong, sound, vibration)
                     }
                 ) {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
