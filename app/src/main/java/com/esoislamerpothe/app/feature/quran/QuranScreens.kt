@@ -36,6 +36,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Text
+import androidx.compose.material3.Slider
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -62,6 +67,23 @@ import com.esoislamerpothe.app.ui.components.entrance
 
 private val Gold = GlassTokens.Gold
 private val Ivory = GlassTokens.Ivory
+private val glowColors = listOf(Color(0xFF39FF75), Color(0xFFFFCF56), Color(0xFF50BFFF), Color(0xFF59FFF0), Color(0xFFC18AFF), Color.White)
+private val glowNames = listOf("সবুজ", "সোনালি", "নীল", "সায়ান", "বেগুনি", "সাদা")
+private fun glowStyle(color: Color, strength: Int) = TextStyle(shadow = if (strength == 0) null else Shadow(color.copy(alpha = .65f), Offset.Zero, strength / 8f))
+@Composable
+private fun GlowControls(enabled: Boolean, color: Int, strength: Int, toggle: () -> Unit, changeColor: () -> Unit, changeStrength: (Int) -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(4.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            GlassChip("নিয়ন", enabled, compact = true, onClick = toggle)
+            if (enabled) GlassChip(glowNames[color], true, compact = true, onClick = changeColor)
+        }
+        if (enabled) {
+            Text("আলোর মাত্রা: $strength%", color = Ivory, fontSize = 12.sp)
+            Slider(value = strength.toFloat(), onValueChange = { changeStrength(it.toInt()) }, valueRange = 0f..100f)
+        }
+    }
+}
+
 
 @Composable
 fun QuranListScreen(
@@ -73,6 +95,8 @@ fun QuranListScreen(
     val surahs = remember { QuranRepository.index(context) }
     val store = remember { QuranStore(context) }
     val last = remember { store.lastRead() }
+    var savedOnly by remember { mutableStateOf(false) }
+    val saved = store.bookmarks()
     var mushaf by remember { mutableStateOf(store.mushafMode) }
 
     LazyColumn(
@@ -121,7 +145,16 @@ fun QuranListScreen(
                 }
             }
         }
-        items(surahs, key = { it.number }) { s ->
+        item { GlassChip("বুকমার্ক", savedOnly) { savedOnly = !savedOnly } }
+        if (savedOnly) {
+            items(saved.sortedWith(compareBy<String> { it.substringBefore(":").toInt() }.thenBy { it.substringAfter(":").toInt() })) { key ->
+                val sn = key.substringBefore(":").toInt()
+                val an = key.substringAfter(":").toInt()
+                TextButton(onClick = { onOpenSurah(sn, an) }) { Text(surahs[sn-1].name + " · আয়াত " + BnFormat.digits(an.toString()), color = Gold) }
+            }
+            if (saved.isEmpty()) item { Text("কোনো বুকমার্ক নেই", color = Ivory) }
+        }
+        items(if (savedOnly) emptyList() else surahs, key = { it.number }) { s ->
             GlassCard(
                 modifier = Modifier.fillMaxWidth(),
                 onClick = {
@@ -163,7 +196,14 @@ fun QuranReaderScreen(surah: Int, startAyah: Int, modifier: Modifier = Modifier)
     val ayahs: List<Ayah> = remember(surah) { QuranRepository.surah(context, surah) }
     var size by remember { mutableIntStateOf(store.arabicSize) }
     var showTr by remember { mutableStateOf(store.showTranslation) }
-    val listState = rememberLazyListState()
+    var glow by remember { mutableStateOf(store.glow) }
+    var hue by remember { mutableIntStateOf(store.glowColor) }
+    var strength by remember { mutableIntStateOf(store.glowStrength) }
+    var bookmarks by remember { mutableStateOf(store.bookmarks()) }
+    var focus by remember { mutableStateOf(false) }
+    val font = remember { FontFamily(Font(R.font.amiri_quran)) }
+    val ink = if (glow) glowColors[hue] else Ivory
+    val listState = rememberLazyListState(initialFirstVisibleItemIndex = if (startAyah > 1) startAyah.coerceAtMost(ayahs.size) else 0)
 
     // header item is index 0, ayah n is at index n
     LaunchedEffect(surah) {
@@ -178,7 +218,7 @@ fun QuranReaderScreen(surah: Int, startAyah: Int, modifier: Modifier = Modifier)
 
     LazyColumn(
         state = listState,
-        modifier = modifier,
+        modifier = if (glow) modifier.background(Color.Black) else modifier,
         contentPadding = PaddingValues(GlassTokens.ScreenPadding),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
@@ -196,6 +236,8 @@ fun QuranReaderScreen(surah: Int, startAyah: Int, modifier: Modifier = Modifier)
                         GlassChip("আ+", false) { size = (size + 2).coerceAtMost(44); store.arabicSize = size }
                         GlassChip("অনুবাদ", showTr) { showTr = !showTr; store.showTranslation = showTr }
                     }
+                    GlassChip("শুধু পাঠ", focus) { focus = !focus }
+                    if (!focus) GlowControls(glow, hue, strength, { glow = !glow; store.glow = glow }, { hue = (hue + 1) % 6; store.glowColor = hue }, { strength = it; store.glowStrength = it })
                     Text(
                         "আরবি: উসমানী হাফস · বাংলা অনুবাদ: শাইখ মুহিউদ্দীন খান (ওপেন ডেটাসেট, আলেমদের পর্যালোচনা বাকি)",
                         fontSize = 10.sp, color = Ivory.copy(alpha = 0.65f), textAlign = TextAlign.Center
@@ -204,11 +246,7 @@ fun QuranReaderScreen(surah: Int, startAyah: Int, modifier: Modifier = Modifier)
             }
         }
         items(ayahs, key = { it.number }) { a ->
-            GlassCard(
-                Modifier.fillMaxWidth(),
-                reading = true,
-                onClick = { store.saveLastRead(surah, a.number) }
-            ) {
+            Column(Modifier.fillMaxWidth().background(if (glow) Color.Black else Color(0xFF10372D), RoundedCornerShape(12.dp)).border(1.dp, Gold.copy(alpha = .45f), RoundedCornerShape(12.dp))) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
                         BnFormat.digits(a.number.toString()),
@@ -216,13 +254,16 @@ fun QuranReaderScreen(surah: Int, startAyah: Int, modifier: Modifier = Modifier)
                     )
                     Text(
                         a.arabic,
+                        fontFamily = font,
+                        style = if (glow) glowStyle(ink, strength) else TextStyle.Default,
                         modifier = Modifier.fillMaxWidth(),
                         fontSize = size.sp,
                         lineHeight = (size * 1.9f).sp,
                         textAlign = TextAlign.End,
-                        color = Ivory
+                        color = ink
                     )
-                    if (showTr && a.bengali.isNotBlank()) {
+                    if (!focus) TextButton(onClick = { bookmarks = store.toggleBookmark(surah, a.number) }) { Text(if ("$surah:${a.number}" in bookmarks) "★ সংরক্ষিত" else "☆ বুকমার্ক", color = Gold) }
+                    if (!focus && showTr && a.bengali.isNotBlank()) {
                         Text(a.bengali, fontSize = 15.sp, lineHeight = 22.sp, color = Ivory.copy(alpha = 0.92f))
                     }
                 }
@@ -249,11 +290,15 @@ fun QuranMushafScreen(startPage: Int, modifier: Modifier = Modifier) {
     var size by remember { mutableIntStateOf(store.arabicSize.coerceIn(22, 40)) }
     val font = remember { FontFamily(Font(R.font.amiri_quran)) }
 
+    var glow by remember { mutableStateOf(store.glow) }
+    var hue by remember { mutableIntStateOf(store.glowColor) }
+    var strength by remember { mutableIntStateOf(store.glowStrength) }
     LaunchedEffect(state) {
         snapshotFlow { state.currentPage }.collect { store.mushafPage = it + 1 }
     }
 
-    Column(modifier = modifier.fillMaxSize()) {
+    Column(modifier = modifier.fillMaxSize().then(if (glow) Modifier.background(Color.Black) else Modifier)) {
+        GlowControls(glow, hue, strength, { glow = !glow; store.glow = glow }, { hue = (hue + 1) % 6; store.glowColor = hue }, { strength = it; store.glowStrength = it })
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -288,14 +333,16 @@ fun QuranMushafScreen(startPage: Int, modifier: Modifier = Modifier) {
                         alpha = 1f - (kotlin.math.abs(offset).coerceIn(0f, 1f) * 0.45f)
                     }
             ) {
-                MushafPage(page + 1, size, font)
+                MushafPage(page + 1, size, font, glow, glowColors[hue], strength)
             }
         }
     }
 }
 
 @Composable
-private fun MushafPage(page: Int, size: Int, font: FontFamily) {
+private fun MushafPage(page: Int, size: Int, font: FontFamily, glow: Boolean, neon: Color, strength: Int) {
+    val ink = if (glow) neon else PageInk
+    val style = if (glow) glowStyle(neon, strength) else TextStyle.Default
     val context = LocalContext.current
     val items = remember(page) { QuranRepository.mushafPage(context, page) }
     Column(
@@ -303,7 +350,7 @@ private fun MushafPage(page: Int, size: Int, font: FontFamily) {
             .fillMaxSize()
             .shadow(10.dp, RoundedCornerShape(6.dp))
             .clip(RoundedCornerShape(6.dp))
-            .background(Brush.horizontalGradient(listOf(Color(0xFFE9DAB0), PageCream, PageCream)))
+            .background(Brush.horizontalGradient(if (glow) listOf(Color.Black, Color.Black) else listOf(Color(0xFFE9DAB0), PageCream, PageCream)))
             .border(2.dp, PageGold.copy(alpha = 0.7f), RoundedCornerShape(6.dp))
             .padding(horizontal = 14.dp, vertical = 10.dp)
     ) {
@@ -321,11 +368,11 @@ private fun MushafPage(page: Int, size: Int, font: FontFamily) {
                                 .padding(vertical = 6.dp),
                             contentAlignment = Alignment.Center
                         ) {
-                            Text(item.info.arabic, fontFamily = font, fontSize = (size + 2).sp, color = PageInk, fontWeight = FontWeight.Bold)
+                            Text(item.info.arabic, fontFamily = font, fontSize = (size + 2).sp, color = ink, style = style, fontWeight = FontWeight.Bold)
                         }
                         is MushafItem.Bismillah -> Text(
                             item.arabic, Modifier.fillMaxWidth(), fontFamily = font, fontSize = size.sp,
-                            textAlign = TextAlign.Center, color = PageInk
+                            textAlign = TextAlign.Center, color = ink, style = style
                         )
                         is MushafItem.Ayat -> {
                             val text = buildAnnotatedString {
@@ -338,7 +385,7 @@ private fun MushafPage(page: Int, size: Int, font: FontFamily) {
                             }
                             Text(
                                 text, Modifier.fillMaxWidth(), fontFamily = font, fontSize = size.sp,
-                                lineHeight = (size * 1.95f).sp, textAlign = TextAlign.Justify, color = PageInk
+                                lineHeight = (size * 1.95f).sp, textAlign = TextAlign.Justify, color = ink, style = style
                             )
                         }
                     }
