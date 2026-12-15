@@ -46,7 +46,7 @@ fun NamazLearningScreen() {
         }
         Text("${step + 1}/${labels.size} • ${labels[step]}", style = MaterialTheme.typography.titleLarge)
         Canvas(Modifier.fillMaxWidth().height(270.dp)) {
-            fun p(i: Int) = Offset(points[i*2]*size.width, points[i*2+1]*size.height)
+            fun p(i: Int) = Offset(size.width / 2 + (points[i*2] - .5f)*size.height, points[i*2+1]*size.height)
             val cloth = if (female) Color(0xFF75529A) else Color(0xFFE8E4D5)
             val shade = if (female) Color(0xFF39244E) else Color(0xFF858B84)
             val skin = Color(0xFFBA8968)
@@ -58,6 +58,10 @@ fun NamazLearningScreen() {
                 drawLine(shade,p(a),p(b), (width+4)*unit,StrokeCap.Round)
                 drawLine(color,p(a),p(b),width*unit,StrokeCap.Round)
             }
+            // Offset the far leg slightly to show depth without changing the reference pose.
+            val depth = Offset(-7f*unit, -3f*unit)
+            drawLine(shade, p(2)+depth, p(3)+depth, 25f*unit, StrokeCap.Round)
+            drawLine(shade, p(3)+depth, p(4)+depth, 21f*unit, StrokeCap.Round)
             limb(2,3,25f); limb(3,4,21f)
             val shoulder = p(1); val hip = p(2)
             val delta = hip - shoulder
@@ -73,6 +77,8 @@ fun NamazLearningScreen() {
             if (female) drawCircle(shade, 23f*unit,p(0))
             drawOval(skin, p(0)-Offset(13f*unit,17f*unit), Size(26f*unit,34f*unit))
             drawOval(if (female) cloth else Color(0xFFF4F1DF), p(0)-Offset(15f*unit,20f*unit), Size(30f*unit,17f*unit))
+            drawLine(shade, p(1)+depth, p(5)+depth, 15f*unit, StrokeCap.Round)
+            drawLine(shade, p(5)+depth, p(6)+depth, 12f*unit, StrokeCap.Round)
             limb(1,5,15f); limb(5,6,12f)
             drawCircle(skin,7f*unit,p(6))
             drawOval(shade,p(4)-Offset(9f*unit,4f*unit),Size(26f*unit,10f*unit))
@@ -82,6 +88,7 @@ fun NamazLearningScreen() {
             Button(onClick = { if (!playing && step==labels.lastIndex) step=0; playing=!playing }) { Text(if (playing) "বিরতি" else "চালু") }
             OutlinedButton(onClick = { playing=false; step++ }, enabled = step<labels.lastIndex) { Text("পরের") }
         }
+        TextButton(onClick = { playing=false; step=0 }) { Text("আবার শুরু") }
         TextButton(onClick = { slow=!slow }) { Text(if (slow) "গতি: ধীর" else "গতি: স্বাভাবিক") }
         Text("চরিত্রের পোশাক আলাদা; ভঙ্গির পৃথক ফিকহি নিয়ম এখনো যাচাই করা হয়নি। রাকাত, পাঠ ও সূত্র অনুমোদনের পর যুক্ত হবে।")
     }

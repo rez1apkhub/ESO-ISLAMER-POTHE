@@ -69,7 +69,7 @@ private val Gold = GlassTokens.Gold
 private val Ivory = GlassTokens.Ivory
 private val glowColors = listOf(Color(0xFF39FF75), Color(0xFFFFCF56), Color(0xFF50BFFF), Color(0xFF59FFF0), Color(0xFFC18AFF), Color.White)
 private val glowNames = listOf("সবুজ", "সোনালি", "নীল", "সায়ান", "বেগুনি", "সাদা")
-private fun glowStyle(color: Color, strength: Int) = TextStyle(shadow = if (strength == 0) null else Shadow(color.copy(alpha = .65f), Offset.Zero, strength / 8f))
+private fun glowStyle(color: Color, strength: Int) = TextStyle(shadow = if (strength == 0) null else Shadow(color.copy(alpha = .95f), Offset.Zero, (strength / 4f).coerceAtLeast(1f)))
 @Composable
 private fun GlowControls(enabled: Boolean, color: Int, strength: Int, toggle: () -> Unit, changeColor: () -> Unit, changeStrength: (Int) -> Unit) {
     Column(Modifier.fillMaxWidth().padding(4.dp)) {
@@ -218,7 +218,7 @@ fun QuranReaderScreen(surah: Int, startAyah: Int, modifier: Modifier = Modifier)
 
     LazyColumn(
         state = listState,
-        modifier = if (glow) modifier.background(Color.Black) else modifier,
+        modifier = if (glow) modifier.fillMaxSize().background(Color.Black) else modifier.fillMaxSize(),
         contentPadding = PaddingValues(GlassTokens.ScreenPadding),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
@@ -237,7 +237,7 @@ fun QuranReaderScreen(surah: Int, startAyah: Int, modifier: Modifier = Modifier)
                         GlassChip("অনুবাদ", showTr) { showTr = !showTr; store.showTranslation = showTr }
                     }
                     GlassChip("শুধু পাঠ", focus) { focus = !focus }
-                    if (!focus) GlowControls(glow, hue, strength, { glow = !glow; store.glow = glow }, { hue = (hue + 1) % 6; store.glowColor = hue }, { strength = it; store.glowStrength = it })
+                    GlowControls(glow, hue, strength, { glow = !glow; store.glow = glow }, { hue = (hue + 1) % 6; store.glowColor = hue }, { strength = it; store.glowStrength = it })
                     Text(
                         "আরবি: উসমানী হাফস · বাংলা অনুবাদ: শাইখ মুহিউদ্দীন খান (ওপেন ডেটাসেট, আলেমদের পর্যালোচনা বাকি)",
                         fontSize = 10.sp, color = Ivory.copy(alpha = 0.65f), textAlign = TextAlign.Center
@@ -246,7 +246,7 @@ fun QuranReaderScreen(surah: Int, startAyah: Int, modifier: Modifier = Modifier)
             }
         }
         items(ayahs, key = { it.number }) { a ->
-            Column(Modifier.fillMaxWidth().background(if (glow) Color.Black else Color(0xFF10372D), RoundedCornerShape(12.dp)).border(1.dp, Gold.copy(alpha = .45f), RoundedCornerShape(12.dp))) {
+            Column(Modifier.fillMaxWidth().background(if (glow) Color.Black else Color(0xFF10372D), RoundedCornerShape(12.dp)).border(1.dp, if (glow) ink.copy(alpha = .22f) else Gold.copy(alpha = .45f), RoundedCornerShape(12.dp))) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
                         BnFormat.digits(a.number.toString()),

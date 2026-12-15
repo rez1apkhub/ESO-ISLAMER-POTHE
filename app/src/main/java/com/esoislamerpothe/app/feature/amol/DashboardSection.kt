@@ -118,6 +118,17 @@ fun DashboardSection(m: AmolModel, now: Long) {
             }
         }
 
+        GlassCard(modifier = Modifier.fillMaxWidth(), reading = true) {
+            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("ব্যক্তিগত ইবাদত রিপোর্ট", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = GlassTokens.Gold)
+                Text(range.label + " · আপনার সংরক্ষিত রেকর্ড", fontSize = 13.sp)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                    StatTile(BnFormat.number(stats.done), "নামাজ")
+                    StatTile(BnFormat.number(stats.goodTicks), "ভালো আমল")
+                    StatTile(BnFormat.number(naflInRange), "নফল রোজা")
+                }
+            }
+        }
         // ---------- Consistency index ----------
         GlassCard(modifier = Modifier.fillMaxWidth(), reading = true) {
             Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {

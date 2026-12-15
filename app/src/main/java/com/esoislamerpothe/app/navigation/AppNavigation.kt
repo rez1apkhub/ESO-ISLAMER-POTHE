@@ -87,7 +87,7 @@ private val ibadahModules = listOf(
 
 private val knowledgeModules = listOf(
     ModuleItem("হাদিস শরিফ", "সূত্র ও মানসহ — অনুমোদিত কনটেন্ট"),
-    ModuleItem("দোয়া ও জিকির", "আরবি, উচ্চারণ, অর্থ ও সূত্র"),
+    ModuleItem("দোয়া ও জিকির", "আরবি, উচ্চারণ, অর্থ ও সূত্র", "dua_library"),
     ModuleItem("আল্লাহর ৯৯টি নাম", "আরবি, উচ্চারণ, অর্থ"),
     ModuleItem("নামাজ শিক্ষা", "অ্যানিমেশন প্রিভিউ — পর্যালোচনা বাকি", "namaz_learning"),
     ModuleItem("হজ ও ওমরাহ", "ধাপে ধাপে শিক্ষা"),
@@ -137,7 +137,7 @@ private fun MainShell(profile: UserProfile) {
     val currentRoute = backStack?.destination?.route
     val dockItems = Tab.entries.map { DockItem(it.route, it.label, it.icon) }
     val selectedRoute = when (currentRoute) {
-        ROUTE_PRAYER, ROUTE_QIBLA, ROUTE_NOTIFY, ROUTE_TASBIH, ROUTE_KNOWLEDGE, "namaz_learning" -> Tab.Ibadah.route
+        ROUTE_PRAYER, ROUTE_QIBLA, ROUTE_NOTIFY, ROUTE_TASBIH, ROUTE_KNOWLEDGE, "namaz_learning", "dua_library" -> Tab.Ibadah.route
         else -> if (currentRoute != null && (currentRoute.startsWith("reader/") || currentRoute.startsWith("mushaf/"))) Tab.Quran.route else currentRoute
     }
 
@@ -214,6 +214,7 @@ private fun MainShell(profile: UserProfile) {
                     ModuleList("ইবাদত", ibadahModules, onOpen = { navController.navigate(it) })
                 }
                 composable(Tab.Ramadan.route) { RamadanScreen() }
+                composable("dua_library") { com.esoislamerpothe.app.feature.common.DuaLibraryScreen() }
                 composable("namaz_learning") { com.esoislamerpothe.app.feature.prayer.NamazLearningScreen() }
                 composable(ROUTE_PRAYER) { PrayerScreen() }
                 composable(ROUTE_QIBLA) { QiblaScreen() }

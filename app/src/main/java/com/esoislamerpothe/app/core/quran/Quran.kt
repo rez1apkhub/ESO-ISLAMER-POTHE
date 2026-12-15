@@ -119,13 +119,13 @@ class QuranStore(context: Context) {
     }
 
     var glow: Boolean
-        get() = prefs.getBoolean("glow", false)
+        get() = prefs.getBoolean("glow", true)
         set(v) { prefs.edit().putBoolean("glow", v).apply() }
     var glowColor: Int
         get() = prefs.getInt("glow_color", 0).coerceIn(0, 5)
         set(v) { prefs.edit().putInt("glow_color", v.coerceIn(0, 5)).apply() }
     var glowStrength: Int
-        get() = prefs.getInt("glow_strength", 40).coerceIn(0, 100)
+        get() = prefs.getInt("glow_strength", 65).coerceIn(0, 100)
         set(v) { prefs.edit().putInt("glow_strength", v.coerceIn(0, 100)).apply() }
     fun bookmarks(): Set<String> = prefs.getStringSet("bookmarks", emptySet())?.toSet() ?: emptySet()
     fun toggleBookmark(surah: Int, ayah: Int): Set<String> {
