@@ -36,6 +36,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Text
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.graphics.Shadow
@@ -96,6 +97,8 @@ fun QuranListScreen(
     val store = remember { QuranStore(context) }
     val last = remember { store.lastRead() }
     var savedOnly by remember { mutableStateOf(false) }
+    var search by remember { mutableStateOf("") }
+    val filteredSurahs = surahs.filter { s -> search.isBlank() || listOf(s.name, s.arabic, s.meaning, s.number.toString(), BnFormat.digits(s.number.toString())).any { it.contains(search.trim(), ignoreCase = true) } }
     val saved = store.bookmarks()
     var mushaf by remember { mutableStateOf(store.mushafMode) }
 
@@ -145,6 +148,8 @@ fun QuranListScreen(
                 }
             }
         }
+        item { OutlinedTextField(value = search, onValueChange = { search = it; savedOnly = false }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("সূরা খুঁজুন (নাম বা নম্বর)") }) }
+        if (!savedOnly && filteredSurahs.isEmpty()) item { Text("কোনো সূরা পাওয়া যায়নি", color = Ivory) }
         item { GlassChip("বুকমার্ক", savedOnly) { savedOnly = !savedOnly } }
         if (savedOnly) {
             items(saved.sortedWith(compareBy<String> { it.substringBefore(":").toInt() }.thenBy { it.substringAfter(":").toInt() })) { key ->
@@ -154,7 +159,7 @@ fun QuranListScreen(
             }
             if (saved.isEmpty()) item { Text("কোনো বুকমার্ক নেই", color = Ivory) }
         }
-        items(if (savedOnly) emptyList() else surahs, key = { it.number }) { s ->
+        items(if (savedOnly) emptyList() else filteredSurahs, key = { it.number }) { s ->
             GlassCard(
                 modifier = Modifier.fillMaxWidth(),
                 onClick = {

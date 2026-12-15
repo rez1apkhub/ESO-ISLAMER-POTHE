@@ -51,17 +51,24 @@ fun NamazLearningScreen() {
         var yaw by remember { mutableStateOf(0f) }
         var pitch by remember { mutableStateOf(12f) }
         var zoom by remember { mutableStateOf(1f) }
+        var fullView by remember { mutableStateOf(false) }
         val angles = listOf("সামনে", "পেছনে", "বাম", "ডান", "উপর")
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             angles.forEachIndexed { i, label ->
-                OutlinedButton(onClick = { yaw = listOf(0f,180f,-90f,90f,0f)[i]; pitch = if (i==4) 90f else 12f }) { Text(label) }
+                FilterChip(selected = kotlin.math.abs(yaw - listOf(0f,180f,-90f,90f,0f)[i]) < 1f && kotlin.math.abs(pitch - (if (i==4) 90f else 12f)) < 1f, onClick = { yaw = listOf(0f,180f,-90f,90f,0f)[i]; pitch = if (i==4) 90f else 12f }, label = { Text(label) })
             }
         }
-        Canvas(Modifier.fillMaxWidth().height(340.dp).pointerInput(Unit) {
+        Canvas(Modifier.fillMaxWidth().height(if (fullView) 460.dp else 340.dp).pointerInput(Unit) {
             detectTransformGestures { _, pan, scale, _ ->
                 yaw += pan.x * .5f; pitch = (pitch + pan.y * .4f).coerceIn(-20f,90f); zoom = (zoom * scale).coerceIn(.7f,2f)
             }
         }) { drawPrayerMesh(points, female, yaw, pitch, zoom) }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TextButton(onClick = { yaw=0f; pitch=12f; zoom=1f }) { Text("ক্যামেরা রিসেট") }
+            TextButton(onClick = { fullView=!fullView }) { Text(if (fullView) "ছোট দৃশ্য" else "বড় দৃশ্য") }
+        }
+        Slider(value = zoom, onValueChange = { zoom=it }, valueRange = .7f..2f)
+        LinearProgressIndicator(progress = { (step+1f)/labels.size }, modifier = Modifier.fillMaxWidth())
         Text("ঘোরাতে আঙুল টানুন, জুম করতে দুই আঙুল ব্যবহার করুন।")
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = { playing=false; step-- }, enabled = step>0) { Text("আগের") }
