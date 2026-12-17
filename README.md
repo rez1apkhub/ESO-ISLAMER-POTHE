@@ -76,3 +76,8 @@ docs/                   Roadmap, build guide, review policy
 - Native local PDF reader using Android PdfRenderer, page navigation, page jump and saved last page.
 - Prayer schedule glass rows with next-prayer emphasis when the next prayer is in today's schedule.
 - Android compilation and device testing pending. No new licensed assets included.
+
+### v0.13.0
+- Quran reader: local user-selected audio playback, pause, lifecycle cleanup. No bundled or remote reciter catalog; audio is not synchronized with verses.
+- PDF reader: 100–300% zoom with scrolling and one persistent bookmark per book.
+- Android compilation and device testing pending.
