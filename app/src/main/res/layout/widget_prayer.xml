@@ -1,0 +1,6 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="12dp" android:background="@drawable/widget_prayer_bg">
+<TextView android:id="@+id/widget_open" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="হিদায়াহ • নামাজ" android:textColor="#FFFFFF" android:textSize="17sp" android:textStyle="bold" />
+<TextView android:id="@+id/widget_location" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#C4EBD7" android:textSize="13sp" />
+<TextView android:id="@+id/widget_next" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="16sp" />
+<TextView android:id="@+id/widget_refresh" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:gravity="center_vertical" android:text="↻ সময় আপডেট করুন" android:textColor="#C4EBD7" />
+</LinearLayout>
