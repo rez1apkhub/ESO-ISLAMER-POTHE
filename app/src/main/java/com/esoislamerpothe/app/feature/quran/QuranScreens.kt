@@ -1,5 +1,7 @@
 package com.esoislamerpothe.app.feature.quran
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -206,6 +208,8 @@ fun QuranReaderScreen(surah: Int, startAyah: Int, modifier: Modifier = Modifier)
     var strength by remember { mutableIntStateOf(store.glowStrength) }
     var bookmarks by remember { mutableStateOf(store.bookmarks()) }
     var focus by remember { mutableStateOf(false) }
+    val audio = rememberRecitationPlayer()
+    val audioPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let { audio.load(it) } }
     val font = remember { FontFamily(Font(R.font.amiri_quran)) }
     val ink = if (glow) glowColors[hue] else Ivory
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = if (startAyah > 1) startAyah.coerceAtMost(ayahs.size) else 0)
@@ -242,6 +246,14 @@ fun QuranReaderScreen(surah: Int, startAyah: Int, modifier: Modifier = Modifier)
                         GlassChip("অনুবাদ", showTr) { showTr = !showTr; store.showTranslation = showTr }
                     }
                     GlassChip("শুধু পাঠ", focus) { focus = !focus }
+                    if (!focus) {
+                        Text("নিজের তিলাওয়াত অডিও (স্থানীয় ফাইল; সূরা মিলিয়ে নিন)", color = Ivory, fontSize = 12.sp)
+                        Row {
+                            TextButton(onClick = { audioPicker.launch(arrayOf("audio/*")) }) { Text("অডিও নির্বাচন", color = Gold) }
+                            TextButton(onClick = { audio.toggle() }, enabled = audio.ready) { Text(if (audio.playing) "বিরতি" else "চালান", color = Gold) }
+                        }
+                        Text(audio.status, color = Ivory, fontSize = 12.sp)
+                    }
                     GlowControls(glow, hue, strength, { glow = !glow; store.glow = glow }, { hue = (hue + 1) % 6; store.glowColor = hue }, { strength = it; store.glowStrength = it })
                     Text(
                         "আরবি: উসমানী হাফস · বাংলা অনুবাদ: শাইখ মুহিউদ্দীন খান (ওপেন ডেটাসেট, আলেমদের পর্যালোচনা বাকি)",

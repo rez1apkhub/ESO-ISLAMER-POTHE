@@ -5,6 +5,9 @@ import android.graphics.pdf.PdfRenderer
 import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.requiredWidth
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -32,6 +35,8 @@ internal fun PdfBookReader(uri: String, title: String, onBack: () -> Unit) {
     var loading by remember(uri) { mutableStateOf(true) }
     var retry by remember { mutableIntStateOf(0) }
     var jump by remember { mutableStateOf("") }
+    var zoom by rememberSaveable(uri) { mutableStateOf(1f) }
+    var bookmark by remember(uri) { mutableIntStateOf(prefs.getInt("bookmark:$uri", -1)) }
     BackHandler { onBack() }
     LaunchedEffect(uri, index, retry) {
         loading = true; error = false; page = null
@@ -68,10 +73,24 @@ internal fun PdfBookReader(uri: String, title: String, onBack: () -> Unit) {
                 Text("PDF পড়া যাচ্ছে না। ফাইলের অনুমতি, অবস্থান বা পাসওয়ার্ড পরীক্ষা করুন।")
                 TextButton(onClick = { retry++ }) { Text("আবার চেষ্টা করুন") }
             } else page?.let { p ->
-                key(p.index) { Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) { Image(p.bitmap.asImageBitmap(), "পৃষ্ঠা ${p.index + 1}", Modifier.fillMaxWidth()) } }
+                key(p.index) {
+                    BoxWithConstraints(Modifier.fillMaxWidth()) {
+                        val width = maxWidth * zoom
+                        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).horizontalScroll(rememberScrollState())) {
+                            Image(p.bitmap.asImageBitmap(), "পৃষ্ঠা ${p.index + 1}", Modifier.requiredWidth(width))
+                        }
+                    }
+                }
             }
         }
         page?.let { p ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                TextButton(onClick = { zoom = (zoom - .25f).coerceAtLeast(1f) }) { Text("−") }
+                TextButton(onClick = { zoom = 1f }) { Text("${(zoom * 100).toInt()}%") }
+                TextButton(onClick = { zoom = (zoom + .25f).coerceAtMost(3f) }) { Text("+") }
+                TextButton(onClick = { bookmark = if (bookmark == p.index) -1 else p.index; prefs.edit().putInt("bookmark:$uri", bookmark).apply() }) { Text(if (bookmark == p.index) "★" else "☆") }
+                TextButton(onClick = { index = bookmark }, enabled = bookmark in 0 until p.count) { Text("বুকমার্ক") }
+            }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 OutlinedButton(onClick = { index = p.index - 1 }, enabled = !loading && p.index > 0) { Text("আগের") }
                 Text("${p.index + 1} / ${p.count}")
