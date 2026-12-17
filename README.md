@@ -84,3 +84,9 @@ docs/                   Roadmap, build guide, review policy
 
 ## v0.14.0 (partial Step 1)
 Local categorized audio collection, persisted document access, seek/repeat/sleep timer, six Quran selections from existing data. Playback stops when screen leaves foreground. No licensed recordings, new font, or scholar review added. Android build untested.
+
+## v0.16.0
+- All-books shelf with cross-category title search.
+- Persistent private per-page PDF notes.
+- Based on v0.15.0 Hotfix. Android build and device verification pending.
+- Licensed books, EPUB, realistic models, audio catalog and font remain outstanding.
