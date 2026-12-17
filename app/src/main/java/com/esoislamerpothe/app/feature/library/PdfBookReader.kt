@@ -37,6 +37,8 @@ internal fun PdfBookReader(uri: String, title: String, onBack: () -> Unit) {
     var jump by remember { mutableStateOf("") }
     var zoom by rememberSaveable(uri) { mutableStateOf(1f) }
     var bookmark by remember(uri) { mutableIntStateOf(prefs.getInt("bookmark:$uri", -1)) }
+    var notesOpen by remember { mutableStateOf(false) }
+    var noteDraft by remember { mutableStateOf("") }
     BackHandler { onBack() }
     LaunchedEffect(uri, index, retry) {
         loading = true; error = false; page = null
@@ -84,6 +86,20 @@ internal fun PdfBookReader(uri: String, title: String, onBack: () -> Unit) {
             }
         }
         page?.let { p ->
+            TextButton(onClick = {
+                noteDraft = prefs.getString("note:$uri:${p.index}", "") ?: ""
+                notesOpen = true
+            }) { Text("পৃষ্ঠা ${p.index + 1} • ব্যক্তিগত নোট") }
+            if (notesOpen) {
+                AlertDialog(onDismissRequest = { notesOpen = false },
+                    title = { Text("পৃষ্ঠা ${p.index + 1} — নোট") },
+                    text = { OutlinedTextField(noteDraft, { noteDraft = it }, minLines = 3, maxLines = 6) },
+                    confirmButton = { TextButton(onClick = {
+                        prefs.edit().putString("note:$uri:${p.index}", noteDraft).apply()
+                        notesOpen = false
+                    }) { Text("সংরক্ষণ") } },
+                    dismissButton = { TextButton(onClick = { notesOpen = false }) { Text("বাতিল") } })
+            }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 TextButton(onClick = { zoom = (zoom - .25f).coerceAtLeast(1f) }) { Text("−") }
                 TextButton(onClick = { zoom = 1f }) { Text("${(zoom * 100).toInt()}%") }

@@ -42,6 +42,7 @@ fun LibraryScreen() {
     var theme by rememberSaveable { mutableIntStateOf(prefs.getInt("theme",0).coerceIn(0,2)) }
     LaunchedEffect(density, theme) { prefs.edit().putInt("density",density).putInt("theme",theme).apply() }
     var readingUri by rememberSaveable { mutableStateOf<String?>(null) }
+    var allBooks by rememberSaveable { mutableStateOf(false) }
     var selected by remember { mutableStateOf<Book?>(null) }
     var removePending by remember { mutableStateOf<Book?>(null) }
     var message by remember { mutableStateOf("") }
@@ -57,14 +58,15 @@ fun LibraryScreen() {
         PdfBookReader(uri, books.firstOrNull { it.uri == uri }?.title ?: "PDF") { readingUri = null }
         return
     }
-    BackHandler(category>=0) { category=-1; query="" }
+    BackHandler(category>=0 || allBooks) { category=-1; allBooks=false; query="" }
     val wood=if(theme==0) Color(0xFF805C3C) else if(theme==1) Color(0xFFC5A77D) else Color(0xFF263C40)
     Column(Modifier.fillMaxSize().padding(10.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment=Alignment.CenterVertically) {
-            if(category>=0) TextButton(onClick={category=-1;query=""}) { Text("‹ সকল বিভাগ") }
-            Text(if(category<0) "ইসলামিক লাইব্রেরি" else categories[category],Modifier.weight(1f),style=MaterialTheme.typography.titleLarge)
+            if(category>=0 || allBooks) TextButton(onClick={category=-1;allBooks=false;query=""}) { Text("‹ সকল বিভাগ") }
+            Text(if(allBooks) "আমার বই" else if(category<0) "ইসলামিক লাইব্রেরি" else categories[category],Modifier.weight(1f),style=MaterialTheme.typography.titleLarge)
             TextButton(onClick={theme=(theme+1)%3}) { Text("থিম") }
         }
+        if(category<0 && !allBooks) TextButton(onClick={allBooks=true;query=""}) { Text("আমার সব বই (${books.size})") }
         OutlinedTextField(query,{query=it},Modifier.fillMaxWidth(),singleLine=true,label={Text("অনুসন্ধান")})
         Row(verticalAlignment=Alignment.CenterVertically) {
             TextButton(onClick={density=if(density==4) 2 else density+1}) { Text("প্রতি সারি: $density") }
@@ -72,14 +74,14 @@ fun LibraryScreen() {
         }
         Text(if(category<0) "নিজস্ব অনুমোদিত PDF সংগ্রহ • ${books.size}টি বই" else "${books.count{it.category==category}}টি বই",fontSize=12.sp)
         if(message.isNotEmpty()) Text(message)
-        val entries=if(category<0) categories.indices.filter { categories[it].contains(query,true) }.map { Triple(categories[it],"${books.count{b->b.category==it}}টি বই",it) } else books.indices.filter { books[it].category==category && books[it].title.contains(query,true) }.map { Triple(books[it].title,"PDF",it) }
+        val entries=if(category<0 && !allBooks) categories.indices.filter { categories[it].contains(query,true) }.map { Triple(categories[it],"${books.count{b->b.category==it}}টি বই",it) } else books.indices.filter { (allBooks || books[it].category==category) && books[it].title.contains(query,true) }.map { Triple(books[it].title,"PDF",it) }
         LazyColumn(Modifier.weight(1f).fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(wood)) {
             if(entries.isEmpty()) item { Text("এখনো কোনো বই নেই। অনুমোদিত PDF যোগ করুন।",Modifier.padding(20.dp),color=Color.White) }
             items(entries.chunked(density)) { row ->
                 Row(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color.Black.copy(alpha=.55f),wood))).padding(start=8.dp,end=8.dp,top=16.dp),horizontalArrangement=Arrangement.spacedBy(9.dp),verticalAlignment=Alignment.Bottom) {
                     row.forEach { entry ->
                         val color=Color(colors[entry.third%colors.size])
-                        Column(Modifier.weight(1f).aspectRatio(.68f).shadow(7.dp,RoundedCornerShape(3.dp)).background(Brush.horizontalGradient(listOf(Color.Black,color,color,Color.Black.copy(alpha=.65f)))).border(1.dp,Color(0xFFCFB47B),RoundedCornerShape(3.dp)).clickable { if(category<0){category=entry.third;query=""}else selected=books[entry.third] }.padding(7.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.SpaceBetween) {
+                        Column(Modifier.weight(1f).aspectRatio(.68f).shadow(7.dp,RoundedCornerShape(3.dp)).background(Brush.horizontalGradient(listOf(Color.Black,color,color,Color.Black.copy(alpha=.65f)))).border(1.dp,Color(0xFFCFB47B),RoundedCornerShape(3.dp)).clickable { if(category<0 && !allBooks){category=entry.third;query=""}else selected=books[entry.third] }.padding(7.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.SpaceBetween) {
                             Text("۞",color=Color(0xFFE8D09A),fontSize=22.sp)
                             Text(entry.first,color=Color.White,textAlign=TextAlign.Center,fontSize=12.sp,maxLines=4)
                             Text(entry.second,color=Color(0xFFE8D09A),fontSize=11.sp)
