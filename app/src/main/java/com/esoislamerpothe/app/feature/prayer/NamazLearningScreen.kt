@@ -34,8 +34,9 @@ fun NamazLearningScreen() {
     var step by remember { mutableStateOf(0) }
     var playing by remember { mutableStateOf(false) }
     var slow by remember { mutableStateOf(false) }
-    LaunchedEffect(playing, step, slow) {
-        if (playing) { delay(if (slow) 3500L else 2000L); if (step == labels.lastIndex) playing = false else step++ }
+    var repeat by remember { mutableStateOf(false) }
+    LaunchedEffect(playing, step, slow, repeat) {
+        if (playing) { delay(if (slow) 3500L else 2000L); if (step == labels.lastIndex) { if (repeat) step = 0 else playing = false } else step++ }
     }
     val points = poses[step].mapIndexed { i, value ->
         key(i) { animateFloatAsState(value, tween(if (slow) 1100 else 650), label = "joint$i").value }
@@ -76,6 +77,7 @@ fun NamazLearningScreen() {
             OutlinedButton(onClick = { playing=false; step++ }, enabled = step<labels.lastIndex) { Text("পরের") }
         }
         TextButton(onClick = { playing=false; step=0 }) { Text("আবার শুরু") }
+        FilterChip(selected = repeat, onClick = { repeat = !repeat }, label = { Text("পুনরাবৃত্তি") })
         TextButton(onClick = { slow=!slow }) { Text(if (slow) "গতি: ধীর" else "গতি: স্বাভাবিক") }
         Text("চরিত্রের পোশাক আলাদা; ভঙ্গির পৃথক ফিকহি নিয়ম এখনো যাচাই করা হয়নি। রাকাত, পাঠ ও সূত্র অনুমোদনের পর যুক্ত হবে।")
     }

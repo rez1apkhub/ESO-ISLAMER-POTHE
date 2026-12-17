@@ -18,11 +18,11 @@ private data class Face(val a: V,val b: V,val c: V,val color: Color)
 private fun MutableList<Face>.surface(a: V,b: V,rx: Float,rz: Float,color: Color, taper: Float=1f) {
     val axis=(b-a).unit(); val u=axis.cross(if(abs(axis.x)<.9f) V(1f,0f,0f) else V(0f,0f,1f)).unit(); val v=axis.cross(u).unit()
     fun point(i:Int,j:Int):V {
-        val t=PI.toFloat()*i/12; val q=2*PI.toFloat()*j/20
-        val r=sin(t)*(1f+(taper-1f)*i/12f)
+        val t=PI.toFloat()*i/16; val q=2*PI.toFloat()*j/24
+        val r=sin(t)*(1f+(taper-1f)*i/16f)
         return a+(b-a)*((1f-cos(t))/2f)+u*(rx*r*cos(q))+v*(rz*r*sin(q))
     }
-    for(i in 0 until 12) for(j in 0 until 20) {
+    for(i in 0 until 16) for(j in 0 until 24) {
         val p=point(i,j);val q=point(i+1,j);val r=point(i+1,j+1);val s=point(i,j+1)
         add(Face(p,q,r,color));add(Face(p,r,s,color))
     }

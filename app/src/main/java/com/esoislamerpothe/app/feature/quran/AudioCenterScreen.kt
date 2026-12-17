@@ -51,7 +51,7 @@ fun AudioCenterScreen() {
     }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item { Text("ইসলামিক অডিও", style = MaterialTheme.typography.headlineSmall); Text("নিজের অনুমোদিত অডিও ফাইল যোগ করুন। কারি বা রেকর্ডিং যাচাই করা হয়নি।") }
-        item { Row { categories.forEachIndexed { i, name -> TextButton(onClick = { category = i }, modifier = Modifier.weight(1f)) { Text(if (category == i) "• $name" else name) } } }
+        item { Row { categories.forEachIndexed { i, name -> TextButton(onClick = { category = i }, modifier = Modifier.weight(1f)) { Text(if (category == i) "• $name" else name) } } } }
         item { Button(onClick = { picker.launch(arrayOf("audio/*")) }) { Text("অডিও যোগ করুন") }; Text(message) }
         item {
             com.esoislamerpothe.app.ui.components.GlassCard(Modifier.fillMaxWidth()) {
