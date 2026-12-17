@@ -41,6 +41,7 @@ fun LibraryScreen() {
     var density by rememberSaveable { mutableIntStateOf(prefs.getInt("density",3).coerceIn(2,4)) }
     var theme by rememberSaveable { mutableIntStateOf(prefs.getInt("theme",0).coerceIn(0,2)) }
     LaunchedEffect(density, theme) { prefs.edit().putInt("density",density).putInt("theme",theme).apply() }
+    var readingUri by rememberSaveable { mutableStateOf<String?>(null) }
     var selected by remember { mutableStateOf<Book?>(null) }
     var removePending by remember { mutableStateOf<Book?>(null) }
     var message by remember { mutableStateOf("") }
@@ -51,6 +52,10 @@ fun LibraryScreen() {
             val title=runCatching { context.contentResolver.query(uri,null,null,null,null)?.use { c -> if(c.moveToFirst()) c.getString(c.getColumnIndexOrThrow(OpenableColumns.DISPLAY_NAME)) else null } }.getOrNull() ?: "PDF"
             if(books.none { it.uri==uri.toString() && it.category==category }) save(books+Book(title,category,uri.toString()))
         }
+    }
+    readingUri?.let { uri ->
+        PdfBookReader(uri, books.firstOrNull { it.uri == uri }?.title ?: "PDF") { readingUri = null }
+        return
     }
     BackHandler(category>=0) { category=-1; query="" }
     val wood=if(theme==0) Color(0xFF805C3C) else if(theme==1) Color(0xFFC5A77D) else Color(0xFF263C40)
@@ -86,7 +91,7 @@ fun LibraryScreen() {
             }
         }
     }
-    selected?.let { book -> AlertDialog(onDismissRequest={selected=null},title={Text(book.title)},text={Text("স্থানীয় PDF • ${categories[book.category]}")},confirmButton={TextButton(onClick={runCatching { context.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(Uri.parse(book.uri),"application/pdf").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)) }.onFailure { message="PDF খোলার অ্যাপ বা ফাইল অনুমতি পাওয়া যায়নি।" };selected=null}){Text("পড়ুন")}},dismissButton={TextButton(onClick={removePending=book;selected=null}){Text("শেলফ থেকে সরান")}}) }
+    selected?.let { book -> AlertDialog(onDismissRequest={selected=null},title={Text(book.title)},text={Text("স্থানীয় PDF • ${categories[book.category]}")},confirmButton={TextButton(onClick={readingUri=book.uri;selected=null}){Text("পড়ুন")}},dismissButton={TextButton(onClick={removePending=book;selected=null}){Text("শেলফ থেকে সরান")}}) }
     removePending?.let { book ->
         AlertDialog(onDismissRequest={removePending=null}, title={Text("শেলফ থেকে সরাবেন?")}, text={Text(book.title + " — মূল PDF ফাইল মুছে যাবে না।")}, confirmButton={TextButton(onClick={save(books.filterNot{it==book});removePending=null}){Text("সরান")}}, dismissButton={TextButton(onClick={removePending=null}){Text("বাতিল")}})
     }

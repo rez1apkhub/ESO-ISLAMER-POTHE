@@ -1,6 +1,9 @@
 package com.esoislamerpothe.app.feature.prayer
 
 import android.Manifest
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -140,17 +143,12 @@ fun PrayerScreen(modifier: Modifier = Modifier) {
 
         item {
             SectionCard {
-                TimeRow("ফজর", times.fajr, tz)
-                HorizontalDivider()
-                TimeRow("সূর্যোদয়", times.sunrise, tz)
-                HorizontalDivider()
-                TimeRow("যোহর", times.dhuhr, tz)
-                HorizontalDivider()
-                TimeRow("আসর", times.asr, tz)
-                HorizontalDivider()
-                TimeRow("মাগরিব (সূর্যাস্ত)", times.maghrib, tz)
-                HorizontalDivider()
-                TimeRow("এশা", times.isha, tz)
+                TimeRow("ফজর", times.fajr, tz, next?.time == times.fajr && times.fajr != null)
+                TimeRow("সূর্যোদয়", times.sunrise, tz, next?.time == times.sunrise && times.sunrise != null)
+                TimeRow("যোহর", times.dhuhr, tz, next?.time == times.dhuhr && times.dhuhr != null)
+                TimeRow("আসর", times.asr, tz, next?.time == times.asr && times.asr != null)
+                TimeRow("মাগরিব (সূর্যাস্ত)", times.maghrib, tz, next?.time == times.maghrib && times.maghrib != null)
+                TimeRow("এশা", times.isha, tz, next?.time == times.isha && times.isha != null)
                 Text(
                     "সময়গুলো অবস্থান ও নির্বাচিত গণনা পদ্ধতি অনুযায়ী জ্যোতির্বিজ্ঞানের হিসাবে নির্ণীত। " +
                         "স্থানীয় মসজিদ বা ইসলামিক ফাউন্ডেশনের সময়সূচির সাথে সামান্য পার্থক্য থাকতে পারে।",
@@ -291,19 +289,21 @@ private fun SectionCard(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun TimeRow(name: String, millis: Long?, tz: TimeZone) {
+private fun TimeRow(name: String, millis: Long?, tz: TimeZone, upcoming: Boolean) {
+    GlassBox(tint = if (upcoming) Color(0xFF64D9A2) else Color(0xFF367C91), shape = RoundedCornerShape(14.dp)) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 4.dp),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(name, style = MaterialTheme.typography.titleMedium)
+        Text(if (upcoming) "$name • পরবর্তী" else name, style = MaterialTheme.typography.titleMedium)
         Text(
             if (millis == null) "—" else BnFormat.time(millis, tz),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold
         )
+    }
     }
 }
 
