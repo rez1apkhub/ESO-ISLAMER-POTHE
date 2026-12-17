@@ -17,6 +17,8 @@ jobs:
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
       - run: chmod +x ./gradlew
+      - name: Check Quran asset structure
+        run: python3 scripts/check_quran.py
       - name: Run unit tests
         run: ./gradlew testDebugUnitTest --stacktrace
       - name: Upload test report
@@ -28,6 +30,7 @@ jobs:
           if-no-files-found: ignore
 
   build:
+    needs: test
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
