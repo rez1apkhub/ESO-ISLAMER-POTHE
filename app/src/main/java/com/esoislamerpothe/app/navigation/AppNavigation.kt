@@ -75,6 +75,8 @@ private const val ROUTE_TASBIH = "tasbih"
 private const val ROUTE_KNOWLEDGE = "knowledge"
 
 private val ibadahModules = listOf(
+    ModuleItem("ইসলামিক অডিও", "নিজের অডিও সংগ্রহ ও প্লেয়ার", "audio_center"),
+    ModuleItem("নির্বাচিত কোরআনের আয়াত", "সূত্রসহ পাঠ", "quran_collections"),
     ModuleItem("নামাজ শিক্ষা", "অ্যানিমেশন প্রিভিউ", "namaz_learning"),
     ModuleItem("নামাজের সময়সূচি ও নিষিদ্ধ সময়", "অবস্থানভিত্তিক গণনা; আজান-বিজ্ঞপ্তি পরবর্তী ধাপে আসছে", ROUTE_PRAYER),
     ModuleItem("কিবলা কম্পাস", "ডিভাইস সেন্সরভিত্তিক", ROUTE_QIBLA),
@@ -138,7 +140,7 @@ private fun MainShell(profile: UserProfile) {
     val currentRoute = backStack?.destination?.route
     val dockItems = Tab.entries.map { DockItem(it.route, it.label, it.icon) }
     val selectedRoute = when (currentRoute) {
-        ROUTE_PRAYER, ROUTE_QIBLA, ROUTE_NOTIFY, ROUTE_TASBIH, ROUTE_KNOWLEDGE, "namaz_learning", "dua_library", "library" -> Tab.Ibadah.route
+        ROUTE_PRAYER, ROUTE_QIBLA, ROUTE_NOTIFY, ROUTE_TASBIH, ROUTE_KNOWLEDGE, "namaz_learning", "dua_library", "library", "audio_center", "quran_collections" -> Tab.Ibadah.route
         else -> if (currentRoute != null && (currentRoute.startsWith("reader/") || currentRoute.startsWith("mushaf/"))) Tab.Quran.route else currentRoute
     }
 
@@ -220,6 +222,8 @@ private fun MainShell(profile: UserProfile) {
                 }
                 composable(Tab.Ramadan.route) { RamadanScreen() }
                 composable("library") { com.esoislamerpothe.app.feature.library.LibraryScreen() }
+                composable("audio_center") { com.esoislamerpothe.app.feature.quran.AudioCenterScreen() }
+                composable("quran_collections") { com.esoislamerpothe.app.feature.quran.QuranCollectionsScreen() }
                 composable("dua_library") { com.esoislamerpothe.app.feature.common.DuaLibraryScreen() }
                 composable("namaz_learning") { com.esoislamerpothe.app.feature.prayer.NamazLearningScreen() }
                 composable(ROUTE_PRAYER) { PrayerScreen() }

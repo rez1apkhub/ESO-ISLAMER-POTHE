@@ -17,13 +17,22 @@ internal class RecitationPlayer(private val context: android.content.Context) {
         private set
     var ready by mutableStateOf(false)
         private set
+    var duration by mutableIntStateOf(0)
+        private set
+    var position by mutableIntStateOf(0)
+        private set
+    var repeat by mutableStateOf(false)
+        private set
+    fun refresh() { if (ready) position = runCatching { player?.currentPosition ?: 0 }.getOrDefault(0) }
+    fun seek(ms: Int) { if (ready) runCatching { player?.seekTo(ms.coerceIn(0, duration)); position = ms.coerceIn(0, duration) } }
+    fun toggleRepeat() { repeat = !repeat; if (ready) player?.isLooping = repeat }
     fun load(uri: android.net.Uri) {
         close(); status = "অডিও প্রস্তুত হচ্ছে…"
         val p = MediaPlayer(); player = p
         try {
             p.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
             p.setDataSource(context, uri)
-            p.setOnPreparedListener { if (player === p) { ready = true; status = "অডিও প্রস্তুত" } }
+            p.setOnPreparedListener { if (player === p) { ready = true; duration = p.duration.coerceAtLeast(0); p.isLooping = repeat; status = "অডিও প্রস্তুত" } }
             p.setOnCompletionListener { if (player === p) { playing = false; status = "অডিও শেষ" } }
             p.setOnErrorListener { _, _, _ -> if (player === p) { close(); status = "অডিও চালানো যায়নি" }; true }
             p.prepareAsync()
@@ -31,7 +40,7 @@ internal class RecitationPlayer(private val context: android.content.Context) {
     }
     fun toggle() { if (!ready) return; try { if (playing) pause() else { player?.start(); playing = true; status = "চলছে" } } catch (e: Exception) { close(); status = "অডিও চালানো যায়নি" } }
     fun pause() { if (playing) { runCatching { player?.pause() }; playing = false; status = "বিরতি" } }
-    fun close() { val old = player; player = null; runCatching { old?.release() }; ready = false; playing = false }
+    fun close() { val old = player; player = null; runCatching { old?.release() }; ready = false; playing = false; duration = 0; position = 0 }
 }
 
 @Composable
@@ -44,5 +53,6 @@ internal fun rememberRecitationPlayer(): RecitationPlayer {
         owner.lifecycle.addObserver(observer)
         onDispose { owner.lifecycle.removeObserver(observer); player.close() }
     }
+    LaunchedEffect(player) { while (true) { player.refresh(); kotlinx.coroutines.delay(500) } }
     return player
 }
