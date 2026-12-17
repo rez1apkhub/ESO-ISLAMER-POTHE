@@ -71,3 +71,8 @@ docs/                   Roadmap, build guide, review policy
 - Library: confirmation before removing a local book reference; original PDF is retained.
 - Qibla distance calculation clamps floating-point roundoff.
 - Pure Kotlin calculator smoke checks passed; Android compilation and device testing not performed.
+
+### v0.12.0
+- Native local PDF reader using Android PdfRenderer, page navigation, page jump and saved last page.
+- Prayer schedule glass rows with next-prayer emphasis when the next prayer is in today's schedule.
+- Android compilation and device testing pending. No new licensed assets included.
