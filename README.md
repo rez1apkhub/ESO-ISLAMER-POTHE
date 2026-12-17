@@ -90,3 +90,8 @@ Local categorized audio collection, persisted document access, seek/repeat/sleep
 - Persistent private per-page PDF notes.
 - Based on v0.15.0 Hotfix. Android build and device verification pending.
 - Licensed books, EPUB, realistic models, audio catalog and font remain outstanding.
+
+## 1.0.0-rc1 (personal testing)
+- Searchable selected hadith library using existing source-labelled entries, separate favorites.
+- Quran asset integrity check in CI; build runs after tests.
+- See docs/RELEASE_AUDIT.md for all 28 module statuses and blockers. Not a stable release.
