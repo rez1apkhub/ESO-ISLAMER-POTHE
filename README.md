@@ -65,3 +65,9 @@ store/                  512px Play Store icon + original artwork
 docs/                   Roadmap, build guide, review policy
 .github/workflows/      CI
 ```
+
+### v0.11.0
+- Qibla dial: cardinal labels, tick marks, gradient needle, turn guidance, alignment haptic, and accuracy-gated confirmation.
+- Library: confirmation before removing a local book reference; original PDF is retained.
+- Qibla distance calculation clamps floating-point roundoff.
+- Pure Kotlin calculator smoke checks passed; Android compilation and device testing not performed.
