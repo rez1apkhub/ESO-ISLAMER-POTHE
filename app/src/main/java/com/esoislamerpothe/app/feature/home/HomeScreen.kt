@@ -17,6 +17,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.MenuBook
+import androidx.compose.material.icons.filled.LibraryBooks
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.LocationOn
@@ -88,6 +92,10 @@ fun HomeScreen(
     onOpenAmol: () -> Unit = {},
     onOpenRamadan: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
+    onOpenLibrary: () -> Unit = {},
+    onOpenNamaz: () -> Unit = {},
+    onOpenDua: () -> Unit = {},
+    onOpenQuran: () -> Unit = {},
     onOpenReader: (Int, Int) -> Unit = { _, _ -> }
 ) {
     val context = LocalContext.current
@@ -256,6 +264,15 @@ fun HomeScreen(
                 GlassActionButton("কিবলা", Modifier.weight(1f), onOpenQibla) { GoldIcon(Icons.Filled.Explore) }
                 GlassActionButton("আমল", Modifier.weight(1f), onOpenAmol) { GoldIcon(Icons.Filled.CheckCircle) }
                 GlassActionButton("রমজান", Modifier.weight(1f), onOpenRamadan) { GoldIcon(Icons.Filled.NightsStay) }
+            }
+        }
+
+        item {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                GlassActionButton("কোরআন", Modifier.weight(1f), onOpenQuran) { GoldIcon(Icons.Filled.MenuBook) }
+                GlassActionButton("লাইব্রেরি", Modifier.weight(1f), onOpenLibrary) { GoldIcon(Icons.Filled.LibraryBooks) }
+                GlassActionButton("নামাজ শিক্ষা", Modifier.weight(1f), onOpenNamaz) { GoldIcon(Icons.Filled.PlayArrow) }
+                GlassActionButton("দোয়া", Modifier.weight(1f), onOpenDua) { GoldIcon(Icons.Filled.Favorite) }
             }
         }
 
