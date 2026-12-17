@@ -81,3 +81,6 @@ docs/                   Roadmap, build guide, review policy
 - Quran reader: local user-selected audio playback, pause, lifecycle cleanup. No bundled or remote reciter catalog; audio is not synchronized with verses.
 - PDF reader: 100–300% zoom with scrolling and one persistent bookmark per book.
 - Android compilation and device testing pending.
+
+## v0.14.0 (partial Step 1)
+Local categorized audio collection, persisted document access, seek/repeat/sleep timer, six Quran selections from existing data. Playback stops when screen leaves foreground. No licensed recordings, new font, or scholar review added. Android build untested.
