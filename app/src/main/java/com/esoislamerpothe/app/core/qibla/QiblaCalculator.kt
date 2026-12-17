@@ -30,6 +30,7 @@ object QiblaCalculator {
         val dp = p2 - p1
         val dl = Math.toRadians(KAABA_LONGITUDE - longitude)
         val a = sin(dp / 2) * sin(dp / 2) + cos(p1) * cos(p2) * sin(dl / 2) * sin(dl / 2)
-        return 2 * r * atan2(sqrt(a), sqrt(1 - a))
+        val bounded = a.coerceIn(0.0, 1.0)
+        return 2 * r * atan2(sqrt(bounded), sqrt(1 - bounded))
     }
 }

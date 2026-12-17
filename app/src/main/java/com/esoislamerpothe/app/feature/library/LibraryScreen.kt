@@ -42,6 +42,7 @@ fun LibraryScreen() {
     var theme by rememberSaveable { mutableIntStateOf(prefs.getInt("theme",0).coerceIn(0,2)) }
     LaunchedEffect(density, theme) { prefs.edit().putInt("density",density).putInt("theme",theme).apply() }
     var selected by remember { mutableStateOf<Book?>(null) }
+    var removePending by remember { mutableStateOf<Book?>(null) }
     var message by remember { mutableStateOf("") }
     fun save(next:List<Book>) { books=next; val a=JSONArray(); next.forEach { a.put(JSONObject().put("title",it.title).put("category",it.category).put("uri",it.uri)) }; prefs.edit().putString("books",a.toString()).apply() }
     val picker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -85,5 +86,8 @@ fun LibraryScreen() {
             }
         }
     }
-    selected?.let { book -> AlertDialog(onDismissRequest={selected=null},title={Text(book.title)},text={Text("স্থানীয় PDF • ${categories[book.category]}")},confirmButton={TextButton(onClick={runCatching { context.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(Uri.parse(book.uri),"application/pdf").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)) }.onFailure { message="PDF খোলার অ্যাপ বা ফাইল অনুমতি পাওয়া যায়নি।" };selected=null}){Text("পড়ুন")}},dismissButton={TextButton(onClick={save(books.filterNot{it==book});selected=null}){Text("শেলফ থেকে সরান")}}) }
+    selected?.let { book -> AlertDialog(onDismissRequest={selected=null},title={Text(book.title)},text={Text("স্থানীয় PDF • ${categories[book.category]}")},confirmButton={TextButton(onClick={runCatching { context.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(Uri.parse(book.uri),"application/pdf").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)) }.onFailure { message="PDF খোলার অ্যাপ বা ফাইল অনুমতি পাওয়া যায়নি।" };selected=null}){Text("পড়ুন")}},dismissButton={TextButton(onClick={removePending=book;selected=null}){Text("শেলফ থেকে সরান")}}) }
+    removePending?.let { book ->
+        AlertDialog(onDismissRequest={removePending=null}, title={Text("শেলফ থেকে সরাবেন?")}, text={Text(book.title + " — মূল PDF ফাইল মুছে যাবে না।")}, confirmButton={TextButton(onClick={save(books.filterNot{it==book});removePending=null}){Text("সরান")}}, dismissButton={TextButton(onClick={removePending=null}){Text("বাতিল")}})
+    }
 }
