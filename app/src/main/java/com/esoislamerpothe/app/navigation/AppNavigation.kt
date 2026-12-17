@@ -78,7 +78,7 @@ private val ibadahModules = listOf(
     ModuleItem("ইসলামিক অডিও", "নিজের অডিও সংগ্রহ ও প্লেয়ার", "audio_center"),
     ModuleItem("নির্বাচিত কোরআনের আয়াত", "সূত্রসহ পাঠ", "quran_collections"),
     ModuleItem("নামাজ শিক্ষা", "অ্যানিমেশন প্রিভিউ", "namaz_learning"),
-    ModuleItem("নামাজের সময়সূচি ও নিষিদ্ধ সময়", "অবস্থানভিত্তিক গণনা; আজান-বিজ্ঞপ্তি পরবর্তী ধাপে আসছে", ROUTE_PRAYER),
+    ModuleItem("নামাজের সময়সূচি ও নিষিদ্ধ সময়", "অবস্থানভিত্তিক গণনা; বিজ্ঞপ্তি সেটিংস আলাদা", ROUTE_PRAYER),
     ModuleItem("কিবলা কম্পাস", "ডিভাইস সেন্সরভিত্তিক", ROUTE_QIBLA),
     ModuleItem("নামাজের বিজ্ঞপ্তি ও সময় সমন্বয়", "ওয়াক্ত শুরুর বিজ্ঞপ্তি, আগাম স্মরণ, মিনিট যোগ-বিয়োগ", ROUTE_NOTIFY),
     ModuleItem("ডিজিটাল তাসবিহ", "গণনা, লক্ষ্য ও চক্র — ফোনে সংরক্ষিত", ROUTE_TASBIH),
@@ -89,12 +89,12 @@ private val ibadahModules = listOf(
 
 private val knowledgeModules = listOf(
     ModuleItem("ইসলামিক লাইব্রেরি", "ক্যাটাগরি ও ব্যক্তিগত PDF বুকশেলফ", "library"),
-    ModuleItem("হাদিস শরিফ", "সূত্র ও মানসহ — অনুমোদিত কনটেন্ট"),
+    ModuleItem("হাদিস শরিফ", "বিদ্যমান নির্বাচিত হাদিস — আলেমের পর্যালোচনা বাকি", "hadith_library"),
     ModuleItem("দোয়া ও জিকির", "আরবি, উচ্চারণ, অর্থ ও সূত্র", "dua_library"),
     ModuleItem("আল্লাহর ৯৯টি নাম", "আরবি, উচ্চারণ, অর্থ"),
     ModuleItem("নামাজ শিক্ষা", "অ্যানিমেশন প্রিভিউ — পর্যালোচনা বাকি", "namaz_learning"),
     ModuleItem("হজ ও ওমরাহ", "ধাপে ধাপে শিক্ষা"),
-    ModuleItem("মাসআলা-মাসায়েল", "আলেম কর্তৃক পর্যালোচিত"),
+    ModuleItem("মাসআলা-মাসায়েল", "যাচাইকৃত কনটেন্ট ও পর্যালোচনা প্রয়োজন"),
     ModuleItem("জীবনী ও ইতিহাস", "রাসুলুল্লাহ ﷺ, সাহাবি ও নবীগণ"),
     ModuleItem("জান্নাত-জাহান্নাম ও পরকাল", "কোরআন ও হাদিসের সূত্রসহ"),
     ModuleItem("শিশুদের ইসলামী শিক্ষা", "সহজ ভাষায়"),
@@ -106,7 +106,7 @@ private val settingsModules = listOf(
     ModuleItem("বিজ্ঞপ্তি ও সময় সমন্বয়", "ওয়াক্তের বিজ্ঞপ্তি, আগাম স্মরণ, মিনিট যোগ-বিয়োগ", ROUTE_NOTIFY),
     ModuleItem("ভাষা ও থিম", "পরবর্তী ধাপে আসছে"),
     ModuleItem("ব্যাকআপ ও অনলাইন সমন্বয়", "ঐচ্ছিক; আপনার অনুমতি ছাড়া কিছুই পাঠানো হবে না"),
-    ModuleItem("দৈনিক আমল ও অগ্রগতির প্রতিবেদন", "চার্টসহ")
+    ModuleItem("দৈনিক আমল ও অগ্রগতির প্রতিবেদন", "চার্টসহ", Tab.Amol.route)
 )
 
 @Composable
@@ -140,7 +140,7 @@ private fun MainShell(profile: UserProfile) {
     val currentRoute = backStack?.destination?.route
     val dockItems = Tab.entries.map { DockItem(it.route, it.label, it.icon) }
     val selectedRoute = when (currentRoute) {
-        ROUTE_PRAYER, ROUTE_QIBLA, ROUTE_NOTIFY, ROUTE_TASBIH, ROUTE_KNOWLEDGE, "namaz_learning", "dua_library", "library", "audio_center", "quran_collections" -> Tab.Ibadah.route
+        ROUTE_PRAYER, ROUTE_QIBLA, ROUTE_NOTIFY, ROUTE_TASBIH, ROUTE_KNOWLEDGE, "namaz_learning", "dua_library", "library", "audio_center", "quran_collections", "hadith_library" -> Tab.Ibadah.route
         else -> if (currentRoute != null && (currentRoute.startsWith("reader/") || currentRoute.startsWith("mushaf/"))) Tab.Quran.route else currentRoute
     }
 
@@ -224,6 +224,7 @@ private fun MainShell(profile: UserProfile) {
                 composable("library") { com.esoislamerpothe.app.feature.library.LibraryScreen() }
                 composable("audio_center") { com.esoislamerpothe.app.feature.quran.AudioCenterScreen() }
                 composable("quran_collections") { com.esoislamerpothe.app.feature.quran.QuranCollectionsScreen() }
+                composable("hadith_library") { com.esoislamerpothe.app.feature.common.DuaLibraryScreen(com.esoislamerpothe.app.core.content.DailyKind.HADITH) }
                 composable("dua_library") { com.esoislamerpothe.app.feature.common.DuaLibraryScreen() }
                 composable("namaz_learning") { com.esoislamerpothe.app.feature.prayer.NamazLearningScreen() }
                 composable(ROUTE_PRAYER) { PrayerScreen() }
