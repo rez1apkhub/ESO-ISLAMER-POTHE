@@ -63,17 +63,17 @@ fun GlassNavigationBar(
             items.forEach { item ->
                 val selected = item.route == selectedRoute
                 val tint by animateColorAsState(
-                    if (selected) GlassTokens.Gold else GlassTokens.Ivory.copy(alpha = 0.72f),
+                    if (selected) GlowColors.Green else GlassTokens.Ivory.copy(alpha = 0.72f),
                     tween(220),
                     label = "dockTint"
                 )
                 val pill by animateColorAsState(
-                    if (selected) GlassTokens.Gold.copy(alpha = 0.18f) else Color.Transparent,
+                    if (selected) GlowColors.Green.copy(alpha = 0.18f) else Color.Transparent,
                     tween(220),
                     label = "dockPill"
                 )
                 val pillEdge by animateColorAsState(
-                    if (selected) GlassTokens.Gold.copy(alpha = 0.60f) else Color.Transparent,
+                    if (selected) GlowColors.Green.copy(alpha = 0.60f) else Color.Transparent,
                     tween(220),
                     label = "dockEdge"
                 )

@@ -38,8 +38,9 @@ fun LibraryScreen() {
     var books by remember { mutableStateOf(runCatching { val a=JSONArray(prefs.getString("books","[]")); (0 until a.length()).map { val o=a.getJSONObject(it); Book(o.getString("title"),o.getInt("category"),o.getString("uri")) } }.getOrDefault(emptyList())) }
     var category by rememberSaveable { mutableIntStateOf(-1) }
     var query by rememberSaveable { mutableStateOf("") }
-    var density by rememberSaveable { mutableIntStateOf(3) }
-    var theme by rememberSaveable { mutableIntStateOf(0) }
+    var density by rememberSaveable { mutableIntStateOf(prefs.getInt("density",3).coerceIn(2,4)) }
+    var theme by rememberSaveable { mutableIntStateOf(prefs.getInt("theme",0).coerceIn(0,2)) }
+    LaunchedEffect(density, theme) { prefs.edit().putInt("density",density).putInt("theme",theme).apply() }
     var selected by remember { mutableStateOf<Book?>(null) }
     var message by remember { mutableStateOf("") }
     fun save(next:List<Book>) { books=next; val a=JSONArray(); next.forEach { a.put(JSONObject().put("title",it.title).put("category",it.category).put("uri",it.uri)) }; prefs.edit().putString("books",a.toString()).apply() }

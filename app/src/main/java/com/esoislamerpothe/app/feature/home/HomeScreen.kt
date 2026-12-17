@@ -258,7 +258,7 @@ fun HomeScreen(
         item {
             Row(
                 modifier = Modifier.fillMaxWidth().entrance(2),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 GlassActionButton("তাসবিহ", Modifier.weight(1f), onOpenTasbih) { GoldIcon(Icons.Filled.TouchApp) }
                 GlassActionButton("কিবলা", Modifier.weight(1f), onOpenQibla) { GoldIcon(Icons.Filled.Explore) }
@@ -278,7 +278,7 @@ fun HomeScreen(
 
         // ---------- Five prayers, sunrise, sunset ----------
         item {
-            GlassCard(modifier = Modifier.fillMaxWidth().entrance(3), onClick = onOpenPrayer) {
+            GlassCard(modifier = Modifier.fillMaxWidth().entrance(3), accent = Color(0xFF448DFF), onClick = onOpenPrayer) {
                 Column(
                     modifier = Modifier.padding(18.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -351,7 +351,7 @@ fun HomeScreen(
             GlassSectionContainer("ইবাদত ড্যাশবোর্ড", Modifier.entrance(5)) {
               Column(verticalArrangement = Arrangement.spacedBy(GlassTokens.Gap)) {
                 if (amolCounts != null) {
-                    GlassCard(modifier = Modifier.fillMaxWidth(), onClick = onOpenAmol) {
+                    GlassCard(modifier = Modifier.fillMaxWidth(), accent = Color(0xFFB46AFF), onClick = onOpenAmol) {
                         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text("আমল ট্র্যাকার", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Gold)
                             Text(
@@ -366,7 +366,7 @@ fun HomeScreen(
                         }
                     }
                 }
-                GlassCard(modifier = Modifier.fillMaxWidth(), onClick = onOpenRamadan) {
+                GlassCard(modifier = Modifier.fillMaxWidth(), accent = Color(0xFFEAB15C), onClick = onOpenRamadan) {
                     Column(
                         modifier = Modifier.padding(18.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -406,7 +406,7 @@ fun HomeScreen(
 
 @Composable
 private fun GoldIcon(icon: androidx.compose.ui.graphics.vector.ImageVector) {
-    Icon(icon, contentDescription = null, tint = Gold, modifier = Modifier.size(26.dp))
+    Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(24.dp))
 }
 
 @Composable

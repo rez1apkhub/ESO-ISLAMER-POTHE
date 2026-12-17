@@ -74,17 +74,17 @@ object GlassTokens {
     val Corner: Dp = 22.dp
     val BorderWidth: Dp = 1.dp
     val Elevation: Dp = 10.dp
-    val Gap: Dp = 14.dp
-    val ScreenPadding: Dp = 16.dp
+    val Gap: Dp = 9.dp
+    val ScreenPadding: Dp = 12.dp
 }
 
 /** Accent colours used by feature screens (kept from the earlier palette, retuned to emerald and gold). */
 object GlassColors {
     val Mint = Color(0xFF7EE0B0)
     val Aqua = Color(0xFF8FD9CF)
-    val Lilac = Color(0xFFD9C9A0)
+    val Lilac = Color(0xFFB794FF)
     val Gold = GlassTokens.Gold
-    val Rose = Color(0xFFE8B98A)
+    val Rose = Color(0xFFFF91BC)
 }
 
 /** True when the app's own theme is dark (independent of the phone's system setting). */
@@ -138,9 +138,9 @@ fun GlassBackground(
                             Brush.verticalGradient(
                                 if (b == GlassBackdrop.Scene) {
                                     listOf(
-                                        Color(0xFF031A10).copy(alpha = 0.10f),
-                                        Color(0xFF031A10).copy(alpha = 0.34f),
-                                        Color(0xFF031A10).copy(alpha = 0.55f)
+                                        Color(0xFF020805).copy(alpha = 0.65f),
+                                        Color(0xFF020805).copy(alpha = 0.80f),
+                                        Color.Black.copy(alpha = 0.94f)
                                     )
                                 } else {
                                     listOf(
@@ -176,27 +176,21 @@ fun Modifier.glassSurface(
     var pos by remember { mutableStateOf(Offset.Zero) }
     val top = if (reading) GlassTokens.ReadingTop else GlassTokens.CardTop
     val bottom = if (reading) GlassTokens.ReadingBottom else GlassTokens.CardBottom
-    val fill = Brush.verticalGradient(
-        listOf(
-            (if (reading) GlassTokens.Emerald else androidx.compose.ui.graphics.lerp(GlassTokens.EmeraldDeep, accent, 0.32f)).copy(alpha = top),
-            GlassTokens.EmeraldDeep.copy(alpha = bottom)
-        )
-    )
-    val edge = Brush.linearGradient(
-        listOf(
-            accent.copy(alpha = 0.70f),
-            Color.White.copy(alpha = 0.22f),
-            accent.copy(alpha = 0.20f),
-            Color.White.copy(alpha = 0.12f)
-        )
-    )
+    val hue = if (accent == GlassTokens.Gold) Color(0xFF36D78D) else accent
+    val base = androidx.compose.ui.graphics.lerp(Color(0xFF07100E), hue, if (reading) 0.24f else 0.46f)
+    val fill = Brush.linearGradient(listOf(
+        androidx.compose.ui.graphics.lerp(base, hue, 0.28f).copy(alpha = 0.88f),
+        base.copy(alpha = 0.94f),
+        androidx.compose.ui.graphics.lerp(Color.Black, base, 0.68f).copy(alpha = 0.96f)
+    ))
+    val edge = Brush.linearGradient(listOf(Color.White.copy(alpha = 0.70f), hue.copy(alpha = 0.90f), hue.copy(alpha = 0.25f), Color.White.copy(alpha = 0.38f)))
     this
         .onGloballyPositioned { pos = it.positionInRoot() }
         .shadow(
             elevation = elevation,
             shape = shape,
-            ambientColor = Color.Black.copy(alpha = 0.45f),
-            spotColor = Color.Black.copy(alpha = 0.55f)
+            ambientColor = hue.copy(alpha = 0.55f),
+            spotColor = hue.copy(alpha = 0.40f)
         )
         .clip(shape)
         // Frost: the blurred background, drawn so that it lines up exactly with the real background.
@@ -222,7 +216,7 @@ fun Modifier.glassSurface(
         .background(fill)
         // Frosted veil: a faint pale-ivory haze on top of the blur.
         .background(GlassTokens.Ivory.copy(alpha = if (reading) 0.06f else 0.09f))
-        .border(GlassTokens.BorderWidth, edge, shape)
+        .border(1.5.dp, edge, shape)
 }
 
 /**
@@ -261,7 +255,7 @@ fun GlassCard(
                 .matchParentSize()
                 .background(
                     Brush.verticalGradient(
-                        0f to Color.White.copy(alpha = 0.16f),
+                        0f to Color.White.copy(alpha = 0.25f),
                         0.30f to Color.Transparent,
                         1f to Color.Transparent
                     )
@@ -337,4 +331,10 @@ fun Modifier.entrance(index: Int): Modifier = composed {
     }
 }
 
-fun holographicAccent(label: String): Color = listOf(Color(0xFF55DDBB), Color(0xFF79B9FF), Color(0xFFC39AFF), Color(0xFFFFC76B), Color(0xFFFF91BC), Color(0xFF68DDEB))[((label.hashCode() % 6) + 6) % 6]
+fun holographicAccent(label: String): Color = when (label) {
+    "তাসবিহ", "কোরআন" -> Color(0xFF32DC89)
+    "কিবলা", "নামাজ শিক্ষা" -> Color(0xFF448DFF)
+    "আমল", "দোয়া" -> Color(0xFFB46AFF)
+    "রমজান", "লাইব্রেরি" -> Color(0xFFEAB15C)
+    else -> listOf(Color(0xFF32DC89), Color(0xFF448DFF), Color(0xFFB46AFF), Color(0xFFEAB15C), Color(0xFFFF91BC), Color(0xFF68DDEB))[((label.hashCode() % 6) + 6) % 6]
+}
