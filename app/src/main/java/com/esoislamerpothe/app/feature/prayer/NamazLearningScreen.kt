@@ -11,6 +11,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -30,11 +31,12 @@ fun NamazLearningScreen() {
     val prostrate = listOf(.77f,.79f,.65f,.72f,.38f,.58f,.49f,.86f,.25f,.87f,.72f,.76f,.77f,.87f)
     val seated = listOf(.48f,.38f,.48f,.49f,.46f,.76f,.65f,.86f,.35f,.87f,.58f,.65f,.63f,.79f)
     val poses = listOf(standing,bow,standing,prostrate,seated,prostrate)
-    var female by remember { mutableStateOf(false) }
-    var step by remember { mutableStateOf(0) }
+    var female by rememberSaveable { mutableStateOf(false) }
+    var step by rememberSaveable { mutableStateOf(0) }
     var playing by remember { mutableStateOf(false) }
-    var slow by remember { mutableStateOf(false) }
-    var repeat by remember { mutableStateOf(false) }
+    var slow by rememberSaveable { mutableStateOf(false) }
+    var batterySaver by rememberSaveable { mutableStateOf(false) }
+    var repeat by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(playing, step, slow, repeat) {
         if (playing) { delay(if (slow) 3500L else 2000L); if (step == labels.lastIndex) { if (repeat) step = 0 else playing = false } else step++ }
     }
@@ -49,21 +51,26 @@ fun NamazLearningScreen() {
             FilterChip(selected = female, onClick = { female = true; playing = false; step = 0 }, label = { Text("নারী") })
         }
         Text("${step + 1}/${labels.size} • ${labels[step]}", style = MaterialTheme.typography.titleLarge)
-        var yaw by remember { mutableStateOf(0f) }
-        var pitch by remember { mutableStateOf(12f) }
-        var zoom by remember { mutableStateOf(1f) }
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            labels.forEachIndexed { i, pose ->
+                FilterChip(selected = step == i, onClick = { playing = false; step = i }, label = { Text("${i + 1}. $pose") })
+            }
+        }
+        var yaw by rememberSaveable { mutableStateOf(0f) }
+        var pitch by rememberSaveable { mutableStateOf(12f) }
+        var zoom by rememberSaveable { mutableStateOf(1f) }
         var fullView by remember { mutableStateOf(false) }
         val angles = listOf("সামনে", "পেছনে", "বাম", "ডান", "উপর")
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             angles.forEachIndexed { i, label ->
-                FilterChip(selected = kotlin.math.abs(yaw - listOf(0f,180f,-90f,90f,0f)[i]) < 1f && kotlin.math.abs(pitch - (if (i==4) 90f else 12f)) < 1f, onClick = { yaw = listOf(0f,180f,-90f,90f,0f)[i]; pitch = if (i==4) 90f else 12f }, label = { Text(label) })
+                FilterChip(selected = kotlin.math.abs(((yaw - listOf(0f,180f,-90f,90f,0f)[i] + 540f) % 360f) - 180f) < 1f && kotlin.math.abs(pitch - (if (i==4) 90f else 12f)) < 1f, onClick = { yaw = listOf(0f,180f,-90f,90f,0f)[i]; pitch = if (i==4) 90f else 12f }, label = { Text(label) })
             }
         }
         Canvas(Modifier.fillMaxWidth().height(if (fullView) 460.dp else 340.dp).pointerInput(Unit) {
             detectTransformGestures { _, pan, scale, _ ->
-                yaw += pan.x * .5f; pitch = (pitch + pan.y * .4f).coerceIn(-20f,90f); zoom = (zoom * scale).coerceIn(.7f,2f)
+                yaw = ((yaw + pan.x * .5f + 180f) % 360f + 360f) % 360f - 180f; pitch = (pitch + pan.y * .4f).coerceIn(-20f,90f); zoom = (zoom * scale).coerceIn(.7f,2f)
             }
-        }) { drawPrayerMesh(points, female, yaw, pitch, zoom) }
+        }) { drawPrayerMesh(points, female, yaw, pitch, zoom, batterySaver) }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             TextButton(onClick = { yaw=0f; pitch=12f; zoom=1f }) { Text("ক্যামেরা রিসেট") }
             TextButton(onClick = { fullView=!fullView }) { Text(if (fullView) "ছোট দৃশ্য" else "বড় দৃশ্য") }
@@ -71,6 +78,8 @@ fun NamazLearningScreen() {
         Slider(value = zoom, onValueChange = { zoom=it }, valueRange = .7f..2f)
         LinearProgressIndicator(progress = { (step+1f)/labels.size }, modifier = Modifier.fillMaxWidth())
         Text("ঘোরাতে আঙুল টানুন, জুম করতে দুই আঙুল ব্যবহার করুন।")
+        FilterChip(selected = batterySaver, onClick = { batterySaver = !batterySaver }, label = { Text(if (batterySaver) "গ্রাফিক্স: সহজ" else "গ্রাফিক্স: বিস্তারিত") })
+        if (batterySaver) Text("কম জ্যামিতি ব্যবহার করা হচ্ছে। ভঙ্গি ও ক্যামেরা একই থাকবে।", style = MaterialTheme.typography.bodySmall)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = { playing=false; step-- }, enabled = step>0) { Text("আগের") }
             Button(onClick = { if (!playing && step==labels.lastIndex) step=0; playing=!playing }) { Text(if (playing) "বিরতি" else "চালু") }

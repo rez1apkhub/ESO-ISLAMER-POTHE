@@ -10,6 +10,8 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import com.esoislamerpothe.app.ui.components.GlassNavigationBar
@@ -98,14 +100,14 @@ private val knowledgeModules = listOf(
     ModuleItem("জীবনী ও ইতিহাস", "রাসুলুল্লাহ ﷺ, সাহাবি ও নবীগণ"),
     ModuleItem("জান্নাত-জাহান্নাম ও পরকাল", "কোরআন ও হাদিসের সূত্রসহ"),
     ModuleItem("শিশুদের ইসলামী শিক্ষা", "সহজ ভাষায়"),
-    ModuleItem("ইসলামী ক্যালেন্ডার", "হিজরি ও বাংলা তারিখ")
+    ModuleItem("ইসলামী ক্যালেন্ডার", "হিজরি ও গ্রেগরিয়ান মাস, তারিখভিত্তিক নামাজের সময়", "islamic_calendar")
 )
 
 private val settingsModules = listOf(
     ModuleItem("অবস্থান ও গণনা পদ্ধতি", "শহর/জিপিএস, গণনা পদ্ধতি, আসর, হিজরি তারিখ সমন্বয়", ROUTE_PRAYER),
     ModuleItem("বিজ্ঞপ্তি ও সময় সমন্বয়", "ওয়াক্তের বিজ্ঞপ্তি, আগাম স্মরণ, মিনিট যোগ-বিয়োগ", ROUTE_NOTIFY),
     ModuleItem("ভাষা ও থিম", "পরবর্তী ধাপে আসছে"),
-    ModuleItem("ব্যাকআপ ও অনলাইন সমন্বয়", "ঐচ্ছিক; আপনার অনুমতি ছাড়া কিছুই পাঠানো হবে না"),
+    ModuleItem("অফলাইন ব্যাকআপ", "নিজের আমল, তাসবিহ ও কোরআনের তথ্য সংরক্ষণ ও পুনরুদ্ধার", "backup"),
     ModuleItem("দৈনিক আমল ও অগ্রগতির প্রতিবেদন", "চার্টসহ", Tab.Amol.route)
 )
 
@@ -114,6 +116,7 @@ fun AppRoot() {
     val appContext = LocalContext.current
     val amolStore = remember { AmolStore(appContext) }
     var profile by remember { mutableStateOf(amolStore.profile()) }
+    var dataRevision by remember { mutableIntStateOf(0) }
     val p = profile
     if (p == null) {
         // First launch: choose male/female once; tracking starts from this moment.
@@ -125,11 +128,11 @@ fun AppRoot() {
         }
         return
     }
-    MainShell(p)
+    key(dataRevision) { MainShell(p, onRestored = { profile = amolStore.profile(); dataRevision++ }) }
 }
 
 @Composable
-private fun MainShell(profile: UserProfile) {
+private fun MainShell(profile: UserProfile, onRestored: () -> Unit) {
     val navController = rememberNavController()
     val appContext = LocalContext.current
     LaunchedEffect(Unit) {
@@ -140,7 +143,8 @@ private fun MainShell(profile: UserProfile) {
     val currentRoute = backStack?.destination?.route
     val dockItems = Tab.entries.map { DockItem(it.route, it.label, it.icon) }
     val selectedRoute = when (currentRoute) {
-        ROUTE_PRAYER, ROUTE_QIBLA, ROUTE_NOTIFY, ROUTE_TASBIH, ROUTE_KNOWLEDGE, "namaz_learning", "dua_library", "library", "audio_center", "quran_collections", "hadith_library" -> Tab.Ibadah.route
+        ROUTE_PRAYER, ROUTE_QIBLA, ROUTE_NOTIFY, ROUTE_TASBIH, ROUTE_KNOWLEDGE, "namaz_learning", "dua_library", "library", "audio_center", "quran_collections", "hadith_library", "islamic_calendar" -> Tab.Ibadah.route
+        "backup" -> Tab.Settings.route
         else -> if (currentRoute != null && (currentRoute.startsWith("reader/") || currentRoute.startsWith("mushaf/"))) Tab.Quran.route else currentRoute
     }
 
@@ -190,6 +194,10 @@ private fun MainShell(profile: UserProfile) {
                         onOpenNamaz = { navController.navigate("namaz_learning") },
                         onOpenDua = { navController.navigate("dua_library") },
                         onOpenQuran = { navController.navigate(Tab.Quran.route) },
+                        onOpenCalendar = { navController.navigate("islamic_calendar") },
+                        onOpenHadith = { navController.navigate("hadith_library") },
+                        onOpenAudio = { navController.navigate("audio_center") },
+                        onOpenBackup = { navController.navigate("backup") },
                         onOpenReader = { sur, ay -> navController.navigate("reader/$sur/$ay") }
                     )
                 }
@@ -221,6 +229,8 @@ private fun MainShell(profile: UserProfile) {
                     ModuleList("ইবাদত", ibadahModules, onOpen = { navController.navigate(it) })
                 }
                 composable(Tab.Ramadan.route) { RamadanScreen() }
+                composable("islamic_calendar") { com.esoislamerpothe.app.feature.calendar.IslamicCalendarScreen() }
+                composable("backup") { com.esoislamerpothe.app.feature.settings.BackupScreen(onRestored) }
                 composable("library") { com.esoislamerpothe.app.feature.library.LibraryScreen() }
                 composable("audio_center") { com.esoislamerpothe.app.feature.quran.AudioCenterScreen() }
                 composable("quran_collections") { com.esoislamerpothe.app.feature.quran.QuranCollectionsScreen() }

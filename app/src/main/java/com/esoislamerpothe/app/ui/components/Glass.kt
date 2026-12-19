@@ -51,6 +51,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -307,12 +308,12 @@ fun GlassActionButton(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 12.dp, horizontal = 6.dp),
+                .padding(vertical = 8.dp, horizontal = 3.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+            verticalArrangement = Arrangement.spacedBy(3.dp)
         ) {
             icon()
-            Text(label, fontSize = 12.sp, fontWeight = FontWeight.Medium, color = GlassTokens.Ivory)
+            Text(label, fontSize = 12.sp, fontWeight = FontWeight.Medium, color = GlassTokens.Ivory, textAlign = TextAlign.Center)
         }
     }
 }
@@ -336,5 +337,9 @@ fun holographicAccent(label: String): Color = when (label) {
     "কিবলা", "নামাজ শিক্ষা" -> Color(0xFF448DFF)
     "আমল", "দোয়া" -> Color(0xFFB46AFF)
     "রমজান", "লাইব্রেরি" -> Color(0xFFEAB15C)
+    "ক্যালেন্ডার" -> Color(0xFF68DDEB)
+    "হাদিস" -> Color(0xFFEC9861)
+    "অডিও" -> Color(0xFFFF91BC)
+    "ব্যাকআপ" -> Color(0xFF85A5FF)
     else -> listOf(Color(0xFF32DC89), Color(0xFF448DFF), Color(0xFFB46AFF), Color(0xFFEAB15C), Color(0xFFFF91BC), Color(0xFF68DDEB))[((label.hashCode() % 6) + 6) % 6]
 }

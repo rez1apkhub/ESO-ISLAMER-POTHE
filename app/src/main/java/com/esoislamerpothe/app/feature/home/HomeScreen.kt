@@ -18,6 +18,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MenuBook
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Headphones
+import androidx.compose.material.icons.filled.Book
+import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.LibraryBooks
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.PlayArrow
@@ -96,6 +100,10 @@ fun HomeScreen(
     onOpenNamaz: () -> Unit = {},
     onOpenDua: () -> Unit = {},
     onOpenQuran: () -> Unit = {},
+    onOpenCalendar: () -> Unit = {},
+    onOpenHadith: () -> Unit = {},
+    onOpenAudio: () -> Unit = {},
+    onOpenBackup: () -> Unit = {},
     onOpenReader: (Int, Int) -> Unit = { _, _ -> }
 ) {
     val context = LocalContext.current
@@ -235,25 +243,6 @@ fun HomeScreen(
             }
         }
 
-        // ---------- Last Quran reading ----------
-        if (quranLast != null && quranInfo != null) {
-            item {
-                GlassCard(
-                    modifier = Modifier.fillMaxWidth().entrance(2),
-                    reading = true,
-                    onClick = { onOpenReader(quranLast.surah, quranLast.ayah) }
-                ) {
-                    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text("সর্বশেষ কোরআন পাঠ", fontSize = 12.sp, color = Ivory.copy(alpha = 0.85f))
-                        Text(
-                            quranInfo.name + " · আয়াত " + BnFormat.digits(quranLast.ayah.toString()),
-                            fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Gold
-                        )
-                    }
-                }
-            }
-        }
-
         // ---------- Quick actions ----------
         item {
             Row(
@@ -273,6 +262,34 @@ fun HomeScreen(
                 GlassActionButton("লাইব্রেরি", Modifier.weight(1f), onOpenLibrary) { GoldIcon(Icons.Filled.LibraryBooks) }
                 GlassActionButton("নামাজ শিক্ষা", Modifier.weight(1f), onOpenNamaz) { GoldIcon(Icons.Filled.PlayArrow) }
                 GlassActionButton("দোয়া", Modifier.weight(1f), onOpenDua) { GoldIcon(Icons.Filled.Favorite) }
+            }
+        }
+
+        item {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                GlassActionButton("ক্যালেন্ডার", Modifier.weight(1f), onOpenCalendar) { GoldIcon(Icons.Filled.DateRange) }
+                GlassActionButton("হাদিস", Modifier.weight(1f), onOpenHadith) { GoldIcon(Icons.Filled.Book) }
+                GlassActionButton("অডিও", Modifier.weight(1f), onOpenAudio) { GoldIcon(Icons.Filled.Headphones) }
+                GlassActionButton("ব্যাকআপ", Modifier.weight(1f), onOpenBackup) { GoldIcon(Icons.Filled.Save) }
+            }
+        }
+
+        // ---------- Last Quran reading ----------
+        if (quranLast != null && quranInfo != null) {
+            item {
+                GlassCard(
+                    modifier = Modifier.fillMaxWidth().entrance(2),
+                    reading = true,
+                    onClick = { onOpenReader(quranLast.surah, quranLast.ayah) }
+                ) {
+                    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text("সর্বশেষ কোরআন পাঠ", fontSize = 12.sp, color = Ivory.copy(alpha = 0.85f))
+                        Text(
+                            quranInfo.name + " · আয়াত " + BnFormat.digits(quranLast.ayah.toString()),
+                            fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Gold
+                        )
+                    }
+                }
             }
         }
 

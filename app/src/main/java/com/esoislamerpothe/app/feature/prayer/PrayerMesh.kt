@@ -15,26 +15,29 @@ private data class V(val x: Float,val y: Float,val z: Float) {
     fun unit()=this*(1f/sqrt(dot(this)).coerceAtLeast(.00001f))
 }
 private data class Face(val a: V,val b: V,val c: V,val color: Color)
-private fun MutableList<Face>.surface(a: V,b: V,rx: Float,rz: Float,color: Color, taper: Float=1f) {
+private fun MutableList<Face>.surface(a: V,b: V,rx: Float,rz: Float,color: Color, taper: Float=1f, rings: Int=16, slices: Int=24) {
     val axis=(b-a).unit(); val u=axis.cross(if(abs(axis.x)<.9f) V(1f,0f,0f) else V(0f,0f,1f)).unit(); val v=axis.cross(u).unit()
     fun point(i:Int,j:Int):V {
-        val t=PI.toFloat()*i/16; val q=2*PI.toFloat()*j/24
-        val r=sin(t)*(1f+(taper-1f)*i/16f)
+        val t=PI.toFloat()*i/rings; val q=2*PI.toFloat()*j/slices
+        val r=sin(t)*(1f+(taper-1f)*i/rings.toFloat())
         return a+(b-a)*((1f-cos(t))/2f)+u*(rx*r*cos(q))+v*(rz*r*sin(q))
     }
-    for(i in 0 until 16) for(j in 0 until 24) {
+    for(i in 0 until rings) for(j in 0 until slices) {
         val p=point(i,j);val q=point(i+1,j);val r=point(i+1,j+1);val s=point(i,j+1)
         add(Face(p,q,r,color));add(Face(p,r,s,color))
     }
 }
-internal fun DrawScope.drawPrayerMesh(p: List<Float>, female:Boolean,yaw:Float,pitch:Float,zoom:Float) {
+internal fun DrawScope.drawPrayerMesh(p: List<Float>, female:Boolean,yaw:Float,pitch:Float,zoom:Float, batterySaver: Boolean = false) {
     drawRect(brush = androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFF182F35), Color(0xFF52716B))))
     val faces=mutableListOf<Face>()
     fun joint(i:Int,x:Float=0f)=V(x,(.87f-p[i*2+1])*2.5f,(p[i*2]-.5f)*2.5f)
     val cloth=if(female) Color(0xFF70528B) else Color(0xFFE6E1CF)
     val skin=Color(0xFFB78362);val dark=if(female) Color(0xFF4D365F) else Color(0xFFB6B3A4)
     val head=joint(0);val shoulder=joint(1);val hip=joint(2)
-    fun body(a:V,b:V,w:Float,d:Float,c:Color,t:Float=1f)=faces.surface(a,b,w,d,c,t)
+    // Optional low-detail mesh reduces generated triangles without changing joint positions.
+    val rings = if (batterySaver) 10 else 16
+    val slices = if (batterySaver) 16 else 24
+    fun body(a:V,b:V,w:Float,d:Float,c:Color,t:Float=1f)=faces.surface(a,b,w,d,c,t,rings,slices)
     val mat=Color(0xFF397D69)
     val a=V(-.52f,-.025f,-.85f);val b=V(.52f,-.025f,-.85f);val c=V(.52f,-.025f,1.15f);val d=V(-.52f,-.025f,1.15f)
     faces.add(Face(a,b,c,mat));faces.add(Face(a,c,d,mat))
