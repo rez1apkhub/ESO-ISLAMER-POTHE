@@ -1,97 +1,43 @@
-# হিদায়াহ (Hidayah) — formerly ESO ISLAMER POTHE
+# হিদায়াহ (HIDAYAH) — 1.0.0-rc2
 
-Native Android app (Kotlin + Jetpack Compose + Material 3).
+Native Android app (Kotlin + Jetpack Compose + Material 3). Formerly ESO ISLAMER POTHE.
+Package: `com.esoislamerpothe.app`. Version code 19; Android 7.0+.
+**Release candidate for personal testing, not a public/stable release.** v0.16 was reported successful by the owner; RC1/RC2 Android builds and device checks have not been confirmed here.
 
-## Current status: Phase 1 (foundation) + Phase 2a (prayer times, Qibla)
+## RC2 improvements
 
-| Item | Status |
-|---|---|
-| Android project, Gradle wrapper, version catalog | Done |
-| App icon (Hidayah artwork: legacy, round, adaptive) | Done |
-| Emerald/gold light and dark themes | Done |
-| 5-tab navigation (হোম, কোরআন, ইবাদত, জ্ঞান, প্রোফাইল) | Done |
-| Home screen: holographic glass header, prayer box (start–end, sunrise/sunset), ayah/hadith/dua boxes | Done — needs on-phone visual check |
-| Floating emerald-glass navigation bar with gold outline | Done |
-| Premium emerald-and-gold glass home on the Islamic night-scene background | Written — needs on-phone visual check |
-| Digital Tasbih: thumb-zone counter, vibration (deep on every 10th and last count), tick sound in ringer mode, phrase list + Quranic duas + manual phrase, dashboard | Written — needs on-phone check |
-| আমল ট্র্যাকার: 5-waqt confirmation (alone/jamaat/missed), kaza list, kaza reminders at every waqt, menstrual-period option, roza (fard/kaza/nafl), good deeds, wrong deeds, day/week/month/year dashboard | Written — needs on-phone check and scholar review of rules |
-| Prayer notifications + manual minute adjustment (Ibadah > নামাজের বিজ্ঞপ্তি) | Written — needs real-device test |
-| Hijri date (Umm al-Qura, ±2 day adjustment) | Done |
-| Daily ayah / hadith / dua | Done — 20 ayat, 23 hadith, 16 Quranic duas copied from open datasets; scholar review pending (docs/CONTENT_SOURCES.md) |
-| Holographic 3D home (tilt parallax, rainbow sheen), current-waqt time-remaining ring | Done — needs on-phone visual check |
-| Ramadan tab (countdown, sehri/iftar, ayat, hadith, amol guide, 30-day tracker) | Done |
-| GitHub Actions workflow (debug + unsigned release APK) | Done |
-| Prayer times (astronomical calculation, 5 methods, Hanafi/Standard Asr, city list + GPS) | Done — first build pending |
-| Forbidden (নিষিদ্ধ) and Makruh times | Done as **DRAFT** — scholar review pending |
-| Qibla compass (sensor-based, declination-corrected) | Done — needs testing on a real phone |
-| Unit tests (prayer times, Qibla) in CI | Done |
-| Azan/prayer notifications, manual minute adjustment | **Not started** (Phase 2b) |
-| Quran, Hadith, Dua, Tasbih, Qada, Fasting, Zakat, Sync | **Not started** — shown as "শীঘ্রই আসছে" |
+- Home: 12 compact multicolor glass quick actions, with direct Hadith, audio, calendar and backup access.
+- Calendar: Saturday-first Gregorian month grid with calculated Hijri day numbers in each cell; previous/next month, today, selected date and calculated prayer times. Uses saved location, time zone, calculation method, Asr convention, manual adjustments and Hijri offset. Range: ±120 months. Local moon sighting may differ.
+- Backup: create and select an offline `.hidayah` file using Android's document picker. Includes profile, daily amol, prayer and fasting records, tasbih history, Quran bookmarks and reading preferences, Ramadan progress, and hadith/dua favorites. Import checks the file format, field types, size (4 MiB) and SHA-256 integrity before presenting a replacement confirmation. Import replaces the included groups (not a merge); the app refreshes its navigation/profile afterward. Files are **not encrypted**: keep them private. PDF/audio files, PDF notes, location/notification settings and document access permissions are excluded deliberately. On a new installation, finish initial profile setup before restoring.
+- Namaz preview: direct pose selector, saved camera/gender/step/quality preferences across configuration changes, wrapped yaw and optional simpler geometry. Geometry remains procedural; it is not a photorealistic human model or approved full prayer lesson.
+- CI validates Quran asset structure and executes standalone Java backup/calendar smoke tests before Android unit tests and APK assembly.
 
-Ayah, hadith and dua text is copied by script from open datasets (never written by AI) and is labeled
-"scholar review pending" in the app. The forbidden/makruh-time explanations and the Ramadan amol guide are
-marked DRAFT. Check licenses before any public release (docs/CONTENT_SOURCES.md).
-Other content will be added only from verified, licensed sources following `docs/ISLAMIC_REVIEW_POLICY.md`.
+See `docs/RELEASE_AUDIT.md` for remaining original modules and gates. Quran text/data and religious instructions remain subject to source/licensing/scholar review; see `docs/CONTENT_SOURCES.md` and `docs/ISLAMIC_REVIEW_POLICY.md`.
 
-## Build the APK with GitHub (no Android Studio needed)
+## GitHub deployment (two ZIP parts)
 
-1. Create a new GitHub repository (empty).
-2. Upload the **contents** of this folder to the repository root
-   (so `app/`, `gradle/`, `gradlew`, `.github/` are at the top level).
-   Make sure the hidden `.github` folder is uploaded; with the git command line, `git add -A` includes it.
-3. Open the **Actions** tab. The workflow **Android Build** runs on every push
-   (or press **Run workflow**).
-4. When it finishes, open the run and download the artifact
-   **eso-islamer-pothe-debug-apk**. Unzip it and install `app-debug.apk` on your phone
-   (allow "install unknown apps" for your browser/file manager).
+1. Extract **both** release ZIPs into the same empty folder; their contents have the same project root. Do not upload ZIP containers themselves.
+2. Upload the extracted Part 1 contents, then Part 2 contents, to the existing GitHub repo's root. Keep directories intact (including the hidden `.github`). Replace same-name files; do not delete files from previous parts while uploading.
+3. Verify the root contains `app/`, `gradle/`, `scripts/`, `.github/`, `gradlew`, `build.gradle.kts` and `settings.gradle.kts`.
+4. After **both** parts are committed, open Actions > Android Build; test must succeed before the build starts. The artifact `eso-islamer-pothe-debug-apk` contains the debug APK. The unsigned release APK is not a signed distribution build.
+5. Install the debug APK and check version 1.0.0-rc2 in Android app info. For updates, Android requires the same signing key; if installation fails due to a different signature, do not uninstall before backing up data. Send the Actions error log if a test or build fails.
 
-If the build fails, open the failed step, copy the red error text and send it to me; I will fix it.
+## Test status and device checklist
 
-## Build locally (Android Studio)
+Locally passed: `python3 scripts/check_quran.py` (structural validation, not religious verification), `bash scripts/check_core.sh` (Java backup codec and Gregorian month grid).
+Gradle attempt failed before build due unavailable Gradle distribution download in the execution environment. No Android compile, signed APK, emulator or physical-device test was performed.
 
-Open this folder in Android Studio (JDK 17), let Gradle sync, press Run.
+On phone:
+- Home: open all 12 tiles and return; confirm labels fit, touch targets work and prior modules remain usable.
+- Calendar: choose previous/next and today's month, confirm day numbers, compare selected-day prayer schedule with the existing prayer screen for today and test Hijri offset.
+- Backup: after saving sample test data, export; change a test bookmark or tasbih count; import and confirm it restores. Cancel once and verify no data changed. Try a non-backup file; no records should change. Keep a private copy of the original backup before testing restore. Test on a secondary device/profile if possible.
+- Namaz: test male/female, all camera modes, direct pose selector, normal/detail and simple graphics, pause/repeat/zoom.
+- Regression: Quran, prayers, notification alarms, PDF reading/notes, audio and widget.
 
-## Layout
+## Existing features
 
-```
-app/                    Android application module
-  src/main/java/com/esoislamerpothe/app/
-    MainActivity.kt
-    navigation/         Bottom navigation + routes
-    feature/            One package per feature (home, common, ...)
-    ui/theme/           Colors and theme
-  src/main/res/         Icons (mipmap-*), strings, themes
-store/                  512px Play Store icon + original artwork
-docs/                   Roadmap, build guide, review policy
-.github/workflows/      CI
-```
+Quran 114 surahs, Bengali translation, 604-page Madani layout, glow controls and bookmarks; prayer timetable and alerts, Qibla, Ramadan, tasbih, amol tracker, local audio player, selected hadith/duas, local PDF library with notes, procedural prayer preview and widget. Some modules remain partial or pending; release audit is authoritative.
 
-### v0.11.0
-- Qibla dial: cardinal labels, tick marks, gradient needle, turn guidance, alignment haptic, and accuracy-gated confirmation.
-- Library: confirmation before removing a local book reference; original PDF is retained.
-- Qibla distance calculation clamps floating-point roundoff.
-- Pure Kotlin calculator smoke checks passed; Android compilation and device testing not performed.
+## Build locally
 
-### v0.12.0
-- Native local PDF reader using Android PdfRenderer, page navigation, page jump and saved last page.
-- Prayer schedule glass rows with next-prayer emphasis when the next prayer is in today's schedule.
-- Android compilation and device testing pending. No new licensed assets included.
-
-### v0.13.0
-- Quran reader: local user-selected audio playback, pause, lifecycle cleanup. No bundled or remote reciter catalog; audio is not synchronized with verses.
-- PDF reader: 100–300% zoom with scrolling and one persistent bookmark per book.
-- Android compilation and device testing pending.
-
-## v0.14.0 (partial Step 1)
-Local categorized audio collection, persisted document access, seek/repeat/sleep timer, six Quran selections from existing data. Playback stops when screen leaves foreground. No licensed recordings, new font, or scholar review added. Android build untested.
-
-## v0.16.0
-- All-books shelf with cross-category title search.
-- Persistent private per-page PDF notes.
-- Based on v0.15.0 Hotfix. Android build and device verification pending.
-- Licensed books, EPUB, realistic models, audio catalog and font remain outstanding.
-
-## 1.0.0-rc1 (personal testing)
-- Searchable selected hadith library using existing source-labelled entries, separate favorites.
-- Quran asset integrity check in CI; build runs after tests.
-- See docs/RELEASE_AUDIT.md for all 28 module statuses and blockers. Not a stable release.
+Open in Android Studio with JDK 17 and Android SDK 35. Run `./gradlew testDebugUnitTest assembleDebug` after dependency sync. Keep signing credentials out of Git; see `docs/BUILD_GUIDE.md`.

@@ -1,6 +1,6 @@
-# HIDAYAH 1.0.0-rc1 — release audit
+# HIDAYAH 1.0.0-rc2 — release audit
 
-Personal testing only; not stable or approved for public distribution. User reported v0.16 successful. RC build and device tests pending.
+Personal testing only; not stable or approved for public distribution. User reported v0.16 successful. RC1 and RC2 Android builds and device tests not confirmed. RC2 core Java smoke and Quran structure validations passed; Gradle download blocked locally.
 
 ## Original 28 modules (source inspection, not runtime verification)
 
@@ -8,7 +8,7 @@ Personal testing only; not stable or approved for public distribution. User repo
 |---|---|
 | Home | Implemented, device check pending |
 | Prayer schedule | Implemented, accuracy/device check pending |
-| Namaz learning | Partial procedural animation; realistic models and scholar review pending |
+| Namaz learning | Partial procedural animation with direct pose jump and lower-detail mode; realistic models and scholar review pending |
 | Quran | Partial; full text and translation assets, Madani pages; Indo-Pak font, tafsir, word-by-word, synchronized audio pending |
 | Hadith | Partial; searchable selected existing daily hadith, not complete Mishkat |
 | Dua and dhikr | Partial; Quranic selections, full azkar pending |
@@ -29,11 +29,11 @@ Personal testing only; not stable or approved for public distribution. User repo
 | Paradise and Hell | Not implemented |
 | Judgment and afterlife | Not implemented |
 | Children education | Not implemented |
-| Islamic calendar | Partial Hijri calculation, full calendar pending |
+| Islamic calendar | Implemented dual Gregorian/Hijri month grid and selected-day calculated prayer schedule; local moon-sighting/feature device check pending. Bengali civil calendar not included. |
 | Amol and progress | Implemented, device/rules review pending |
 | Notifications | Partial, licensed azan and device tests pending |
 | Profile/settings | Partial |
-| Storage/sync | Local storage; cloud sync and backup pending |
+| Storage/sync | Local storage + scoped offline file backup/restore of tracker, Quran, favorites and tasbih; PDF/audio/notes and prayer/notification settings excluded. Cloud sync pending. |
 
 Additional gaps: licensed reciter/ruqyah/nasheed catalog, background audio, EPUB, licensed books, customizable dashboard, light/auto theme, live widget countdown.
 
@@ -42,3 +42,8 @@ Additional gaps: licensed reciter/ruqyah/nasheed catalog, background audio, EPUB
 - Install debug APK and check navigation, audio, widget, alarms, Quran, PDF notes and data retention.
 - Resolve outstanding requirements or obtain explicit scope acceptance.
 - Verify religious content and licenses, sign release with owner credentials.
+
+## RC2 specific gates
+- Verify backup cancellation, invalid file handling, process/navigation refresh and restoration on phone with test records. File is not encrypted; checksum is corruption detection, not authentication. Multi-group restore is best-effort with rollback on write failure, not power-loss atomic.
+- Verify calendar date alignment, Hijri offset, time zone, and prayer schedule against existing calculator.
+- Compare detail and simple animation geometry on physical devices. No licensed photorealistic character or new religious content added.
