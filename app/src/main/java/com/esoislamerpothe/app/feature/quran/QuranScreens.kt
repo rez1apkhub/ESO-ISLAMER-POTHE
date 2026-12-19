@@ -63,6 +63,7 @@ import com.esoislamerpothe.app.core.common.BnFormat
 import com.esoislamerpothe.app.core.quran.Ayah
 import com.esoislamerpothe.app.core.quran.QuranRepository
 import com.esoislamerpothe.app.core.quran.QuranStore
+import com.esoislamerpothe.app.core.quran.ReaderFont
 import com.esoislamerpothe.app.ui.components.GlassCard
 import com.esoislamerpothe.app.ui.components.GlassChip
 import com.esoislamerpothe.app.ui.components.GlassTokens
@@ -92,16 +93,24 @@ private fun GlowControls(enabled: Boolean, color: Int, strength: Int, toggle: ()
 fun QuranListScreen(
     onOpenSurah: (surah: Int, ayah: Int) -> Unit,
     onOpenMushaf: (page: Int) -> Unit,
+    onOpenSearch: () -> Unit = {},
+    onOpenFont: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
     val surahs = remember { QuranRepository.index(context) }
+    val listFont = remember { ReaderFont.family(context) }
     val store = remember { QuranStore(context) }
     val last = remember { store.lastRead() }
     var savedOnly by remember { mutableStateOf(false) }
     var search by remember { mutableStateOf("") }
     val filteredSurahs = surahs.filter { s -> search.isBlank() || listOf(s.name, s.arabic, s.meaning, s.number.toString(), BnFormat.digits(s.number.toString())).any { it.contains(search.trim(), ignoreCase = true) } }
-    val saved = store.bookmarks()
+    val saved = store.bookmarks().mapNotNull { key ->
+        val parts = key.split(":")
+        val sn = parts.getOrNull(0)?.toIntOrNull() ?: return@mapNotNull null
+        val an = parts.getOrNull(1)?.toIntOrNull() ?: return@mapNotNull null
+        if (parts.size == 2 && sn in 1..surahs.size && an in 1..surahs[sn - 1].ayahCount) "$sn:$an" else null
+    }.toSet()
     var mushaf by remember { mutableStateOf(store.mushafMode) }
 
     LazyColumn(
@@ -113,6 +122,12 @@ fun QuranListScreen(
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 GlassChip("অর্থসহ পাঠ", !mushaf, Modifier.weight(1f), compact = true) { mushaf = false; store.mushafMode = false }
                 GlassChip("মুসহাফ (তিলাওয়াত)", mushaf, Modifier.weight(1f), compact = true) { mushaf = true; store.mushafMode = true }
+            }
+        }
+        item {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextButton(onClick = onOpenSearch, modifier = Modifier.weight(1f)) { Text("আয়াত অনুসন্ধান") }
+                TextButton(onClick = onOpenFont, modifier = Modifier.weight(1f)) { Text("আরবি ফন্ট") }
             }
         }
         if (mushaf) {
@@ -188,7 +203,7 @@ fun QuranListScreen(
                             fontSize = 12.sp, color = Ivory.copy(alpha = 0.8f)
                         )
                     }
-                    Text(s.arabic, fontSize = 20.sp, color = Gold)
+                    Text(s.arabic, fontFamily = listFont, fontSize = 20.sp, color = Gold)
                 }
             }
         }
@@ -210,7 +225,7 @@ fun QuranReaderScreen(surah: Int, startAyah: Int, modifier: Modifier = Modifier)
     var focus by remember { mutableStateOf(false) }
     val audio = rememberRecitationPlayer()
     val audioPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let { audio.load(it) } }
-    val font = remember { FontFamily(Font(R.font.amiri_quran)) }
+    val font = remember { ReaderFont.family(context) }
     val ink = if (glow) glowColors[hue] else Ivory
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = if (startAyah > 1) startAyah.coerceAtMost(ayahs.size) else 0)
 
@@ -238,7 +253,7 @@ fun QuranReaderScreen(surah: Int, startAyah: Int, modifier: Modifier = Modifier)
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text(info.arabic, fontSize = 30.sp, color = Gold, textAlign = TextAlign.Center)
+                    Text(info.arabic, fontFamily = font, fontSize = 30.sp, color = Gold, textAlign = TextAlign.Center)
                     Text(info.name + " — " + info.meaning, fontSize = 14.sp, color = Ivory)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         GlassChip("আ−", false) { size = (size - 2).coerceAtLeast(20); store.arabicSize = size }
@@ -305,7 +320,7 @@ fun QuranMushafScreen(startPage: Int, modifier: Modifier = Modifier) {
     val store = remember { QuranStore(context) }
     val state = rememberPagerState(initialPage = (startPage - 1).coerceIn(0, 603)) { QuranRepository.PAGE_COUNT }
     var size by remember { mutableIntStateOf(store.arabicSize.coerceIn(22, 40)) }
-    val font = remember { FontFamily(Font(R.font.amiri_quran)) }
+    val font = remember { ReaderFont.family(context) }
 
     var glow by remember { mutableStateOf(store.glow) }
     var hue by remember { mutableIntStateOf(store.glowColor) }

@@ -85,7 +85,7 @@ private val ibadahModules = listOf(
     ModuleItem("নামাজের বিজ্ঞপ্তি ও সময় সমন্বয়", "ওয়াক্ত শুরুর বিজ্ঞপ্তি, আগাম স্মরণ, মিনিট যোগ-বিয়োগ", ROUTE_NOTIFY),
     ModuleItem("ডিজিটাল তাসবিহ", "গণনা, লক্ষ্য ও চক্র — ফোনে সংরক্ষিত", ROUTE_TASBIH),
     ModuleItem("আমল ট্র্যাকার", "নামাজ, কাজা, রোজা, ভালো আমল, গুনাহ ও ড্যাশবোর্ড", Tab.Amol.route),
-    ModuleItem("যাকাত হিসাব", "নিসাব ও আনুমানিক হিসাব"),
+    ModuleItem("যাকাত হিসাব", "নিজের নিসাব ও সম্পদের মূল্য দিয়ে আনুমানিক হিসাব", "zakat"),
     ModuleItem("ইসলামী জ্ঞান বিভাগ", "হাদিস, দোয়া, শিক্ষা — ধাপে ধাপে আসছে", ROUTE_KNOWLEDGE)
 )
 
@@ -143,8 +143,9 @@ private fun MainShell(profile: UserProfile, onRestored: () -> Unit) {
     val currentRoute = backStack?.destination?.route
     val dockItems = Tab.entries.map { DockItem(it.route, it.label, it.icon) }
     val selectedRoute = when (currentRoute) {
-        ROUTE_PRAYER, ROUTE_QIBLA, ROUTE_NOTIFY, ROUTE_TASBIH, ROUTE_KNOWLEDGE, "namaz_learning", "dua_library", "library", "audio_center", "quran_collections", "hadith_library", "islamic_calendar" -> Tab.Ibadah.route
+        ROUTE_PRAYER, ROUTE_QIBLA, ROUTE_NOTIFY, ROUTE_TASBIH, ROUTE_KNOWLEDGE, "namaz_learning", "dua_library", "library", "audio_center", "quran_collections", "hadith_library", "islamic_calendar", "zakat" -> Tab.Ibadah.route
         "backup" -> Tab.Settings.route
+        "quran_search", "quran_font" -> Tab.Quran.route
         else -> if (currentRoute != null && (currentRoute.startsWith("reader/") || currentRoute.startsWith("mushaf/"))) Tab.Quran.route else currentRoute
     }
 
@@ -204,7 +205,9 @@ private fun MainShell(profile: UserProfile, onRestored: () -> Unit) {
                 composable(Tab.Quran.route) {
                     QuranListScreen(
                         onOpenSurah = { sur, ay -> navController.navigate("reader/$sur/$ay") },
-                        onOpenMushaf = { pg -> navController.navigate("mushaf/$pg") }
+                        onOpenMushaf = { pg -> navController.navigate("mushaf/$pg") },
+                        onOpenSearch = { navController.navigate("quran_search") },
+                        onOpenFont = { navController.navigate("quran_font") }
                     )
                 }
                 composable(
@@ -231,6 +234,9 @@ private fun MainShell(profile: UserProfile, onRestored: () -> Unit) {
                 composable(Tab.Ramadan.route) { RamadanScreen() }
                 composable("islamic_calendar") { com.esoislamerpothe.app.feature.calendar.IslamicCalendarScreen() }
                 composable("backup") { com.esoislamerpothe.app.feature.settings.BackupScreen(onRestored) }
+                composable("zakat") { com.esoislamerpothe.app.feature.zakat.ZakatScreen() }
+                composable("quran_search") { com.esoislamerpothe.app.feature.quran.QuranSearchScreen { sur, ay -> navController.navigate("reader/$sur/$ay") } }
+                composable("quran_font") { com.esoislamerpothe.app.feature.quran.ReaderFontScreen() }
                 composable("library") { com.esoislamerpothe.app.feature.library.LibraryScreen() }
                 composable("audio_center") { com.esoislamerpothe.app.feature.quran.AudioCenterScreen() }
                 composable("quran_collections") { com.esoislamerpothe.app.feature.quran.QuranCollectionsScreen() }
